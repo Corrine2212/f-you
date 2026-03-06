@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+<meta name="theme-color" content="#0f0900"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="f/you"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="icon-192.png"/>
+<title>f/you</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#0f0900;--bg2:#1a1000;--surf:#221508;--surf2:#2e1d0a;
+  --brd:#3a2208;--brd2:#4f3210;
+  --amb:#e8a020;--adim:#9a6510;--ahi:#ffc84a;
+  --grn:#4caf6a;--red:#e05030;
+  --dig:#4d8fd6;--digdim:#2a5078;--dighi:#7ab3e8;
+  --txt:#eedda0;--tdim:#8a6830;--tmute:#4a3618;
+  --r:8px;--serif:'Playfair Display',serif;--mono:'DM Mono','Courier New',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{height:100%}
+body{font-family:var(--mono);background:var(--bg);color:var(--txt);min-height:100dvh;overflow-x:hidden}
+button{cursor:pointer;font-family:var(--mono);border:none;background:none}
+select,input{font-family:var(--mono)}
+#app{display:flex;flex-direction:column;min-height:100dvh}
+#hdr{position:sticky;top:0;z-index:200;background:rgba(15,9,0,.97);backdrop-filter:blur(16px);border-bottom:1px solid var(--brd);padding:0 14px;padding-top:env(safe-area-inset-top);display:flex;align-items:center;gap:10px;height:calc(54px + env(safe-area-inset-top))}
+.logo{width:30px;height:30px;flex-shrink:0;border:1.5px solid var(--amb);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;transition:border-color .3s}
+#hdr-title{flex:1;min-width:0}
+#hdr-title h1{font-family:var(--serif);font-size:18px;color:var(--amb);line-height:1;transition:color .3s}
+#hdr-title small{font-size:8px;color:var(--tdim);letter-spacing:.1em;text-transform:uppercase}
+#modetog{display:flex;flex-shrink:0;background:var(--surf);border:1px solid var(--brd2);border-radius:24px;padding:3px;gap:2px}
+.mtbtn{padding:6px 13px;font-size:10px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;color:var(--tdim);border-radius:20px;transition:all .22s;white-space:nowrap}
+.mtbtn.on-film{background:#e8a020;color:#0f0900}
+.mtbtn.on-dig{background:var(--dig);color:#fff}
+#content{flex:1;overflow-y:auto;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+.panel{display:none;animation:fu .2s ease}.panel.active{display:block}
+@keyframes fu{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.pi{padding:16px}
+.pt{font-family:var(--serif);font-size:22px;color:var(--ahi);margin-bottom:2px}
+.ps{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--tdim);margin-bottom:16px}
+.blurb{background:var(--surf);border-left:3px solid var(--adim);border-radius:0 6px 6px 0;padding:11px 13px;margin-bottom:14px;font-size:12px;line-height:1.65;color:var(--tdim)}
+.blurb strong{color:var(--txt)}
+.card{background:var(--surf);border:1px solid var(--brd);border-radius:var(--r);padding:15px;margin-bottom:12px}
+.ctitle{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--adim);margin-bottom:12px}
+.fld{margin-bottom:13px}.fld:last-child{margin-bottom:0}
+.flbl{display:flex;align-items:center;gap:6px;margin-bottom:5px}
+.flbl span{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--tdim)}
+.ibtn{width:18px;height:18px;border:1px solid var(--brd2);border-radius:50%;font-size:10px;color:var(--tmute);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+#tip{position:fixed;z-index:999;background:var(--surf2);border:1px solid var(--adim);border-radius:8px;padding:12px 14px;font-size:12px;line-height:1.65;color:var(--txt);max-width:280px;box-shadow:0 8px 32px rgba(0,0,0,.7);display:none}
+#tip.on{display:block}
+#tipx{display:block;text-align:right;font-size:10px;color:var(--adim);margin-top:8px;cursor:pointer}
+.sw{position:relative}.sw::after{content:"\25be";position:absolute;right:11px;top:50%;transform:translateY(-50%);color:var(--adim);pointer-events:none;font-size:12px}
+select,input[type=number],input[type=text]{width:100%;background:var(--bg2);border:1px solid var(--brd2);border-radius:6px;color:var(--txt);font-size:14px;padding:10px 34px 10px 11px;appearance:none;outline:none;transition:border-color .2s}
+input[type=number],input[type=text]{padding-right:11px}
+select:focus,input:focus{border-color:var(--adim)}
+.rbox{background:linear-gradient(135deg,var(--surf2),var(--surf));border:1px solid var(--adim);border-radius:var(--r);padding:16px;margin-top:14px;text-align:center}
+.rlbl{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--tdim);margin-bottom:5px}
+.rbig{font-family:var(--serif);font-size:40px;color:var(--ahi);line-height:1;margin-bottom:5px}
+.rbig.sm{font-size:26px}
+.rdesc{font-size:11px;color:var(--tdim);line-height:1.5}
+.chips{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin-top:11px}
+.chip{background:var(--bg2);border:1px solid var(--brd2);border-radius:6px;padding:7px 11px;text-align:center;min-width:70px}
+.clbl{font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:var(--tdim);display:block;margin-bottom:3px}
+.cval{font-size:14px;color:var(--txt)}
+.atip{background:var(--bg2);border:1px solid var(--grn);border-radius:6px;padding:11px 13px;margin-top:13px;font-size:12px;line-height:1.6;color:#8fddaa}
+.atip::before{content:"\1f4f8 "}
+.ir{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--brd);font-size:12px}
+.ir:last-child{border-bottom:none}
+.irl{color:var(--tdim)}.irv{color:var(--amb);font-weight:700}
+.dbar{height:9px;background:var(--bg2);border:1px solid var(--brd);border-radius:5px;overflow:hidden;margin:9px 0 3px}
+.dfill{height:100%;background:linear-gradient(90deg,var(--adim),var(--amb));border-radius:5px;transition:width .4s}
+.egrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:4px}
+.ecell{background:var(--bg2);border:1px solid var(--brd);border-radius:6px;padding:9px 5px;text-align:center}
+.ecell.hl{background:var(--amb);border-color:var(--amb)}
+.ecf{font-size:14px;font-weight:700;color:var(--amb)}.ecell.hl .ecf{color:#0f0900}
+.ecss{font-size:11px;color:var(--tdim);margin-top:2px}.ecell.hl .ecss{color:#3d1800}
+.evt{width:100%;border-collapse:collapse;font-size:12px}
+.evt th{text-align:left;padding:6px;color:var(--adim);font-size:9px;letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid var(--brd)}
+.evt td{padding:8px 6px;border-bottom:1px solid var(--brd)}
+.evt tr:last-child td{border-bottom:none}
+.evnum{color:var(--amb);font-weight:700}
+.fbadge{display:inline-block;padding:2px 7px;background:var(--surf2);border:1px solid var(--brd2);border-radius:10px;font-size:9px;color:var(--adim);margin-bottom:5px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.fcard{background:var(--bg2);border:1px solid var(--brd);border-radius:6px;padding:10px}
+.fname{font-size:12px;color:var(--amb);margin-bottom:3px;line-height:1.3}
+.fdesc{font-size:10px;color:var(--tdim);line-height:1.45;margin-top:3px}
+.ftags{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}
+.ftag{font-size:9px;padding:2px 5px;background:var(--surf2);border:1px solid var(--brd);border-radius:8px;color:var(--tdim)}
+.ppgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.ppcell{background:var(--bg2);border:1px solid var(--brd);border-radius:6px;padding:10px}
+.ppstops{font-size:17px;color:var(--amb);font-weight:700}
+.pplbl{font-size:9px;color:var(--tdim);text-transform:uppercase;letter-spacing:.07em;margin-bottom:3px}
+.ppdesc{font-size:10px;color:var(--tdim);line-height:1.4;margin-top:3px}
+.zstrip{display:grid;grid-template-columns:repeat(11,1fr);border-radius:6px;overflow:hidden;margin:11px 0 7px}
+.zcell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;cursor:pointer;transition:transform .15s}
+.zcell:active{transform:scale(1.15);z-index:2}
+.zlbls{display:grid;grid-template-columns:repeat(11,1fr);text-align:center;margin-bottom:12px}
+.zlbl{font-size:8px;color:var(--tdim)}
+.zinfo{background:var(--surf2);border:1px solid var(--brd2);border-radius:6px;padding:11px;min-height:56px;font-size:12px;line-height:1.6}
+.ffgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px}
+.fpill{background:var(--bg2);border:1px solid var(--brd);border-radius:6px;padding:9px 7px;text-align:center;cursor:pointer;transition:all .2s}
+.fpill.sel{border-color:var(--amb);background:var(--surf2)}
+.fpn{font-size:12px;color:var(--txt)}.fps{font-size:10px;color:var(--tdim);margin-top:2px}
+.bigcount{font-family:var(--serif);font-size:68px;color:var(--ahi);line-height:1;text-align:center;margin:11px 0 3px}
+.countsub{font-size:11px;color:var(--tdim);text-align:center;margin-bottom:14px}
+.cbtns{display:flex;gap:9px}
+.cbtn{flex:1;padding:13px;border:1px solid var(--brd2);border-radius:6px;font-size:22px;background:var(--surf);color:var(--txt);transition:all .2s}
+.cbtn:active{background:var(--surf2);transform:scale(.96)}
+.cshoot{border-color:#e8a020!important;background:#e8a020!important;color:#0f0900!important;font-size:13px!important;font-weight:700!important}
+.rollrow{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--brd);font-size:12px}
+.rollrow:last-child{border-bottom:none}
+.rolldel{color:var(--tmute);font-size:16px;padding:4px}
+.sgtitle{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--adim);margin-bottom:9px;margin-top:18px}
+.sgtitle:first-child{margin-top:0}
+.srow{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--brd)}
+.srow:last-child{border-bottom:none}
+.sl{flex:1}.stitle{font-size:13px;color:var(--txt)}.sdesc{font-size:10px;color:var(--tdim);margin-top:2px;line-height:1.4}
+.sr{flex-shrink:0;margin-left:11px}
+.sr select{width:auto;font-size:13px;padding:7px 26px 7px 9px}
+.svbadge{display:none;text-align:center;font-size:11px;color:var(--grn);padding:7px;margin-top:7px}
+#lmwrap{position:relative;border-radius:var(--r);overflow:hidden;background:#000;aspect-ratio:4/3;margin-bottom:13px}
+#lmvid{width:100%;height:100%;object-fit:cover;display:block}
+#lmcan{display:none}
+#lmret{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:58px;height:58px;border:2px solid rgba(232,160,32,.7);border-radius:50%;pointer-events:none}
+#lmret::before,#lmret::after{content:"";position:absolute;background:rgba(232,160,32,.5)}
+#lmret::before{width:1px;height:100%;left:50%;top:0;transform:translateX(-50%)}
+#lmret::after{height:1px;width:100%;top:50%;left:0;transform:translateY(-50%)}
+#mbar{height:7px;background:var(--bg2);border-radius:4px;overflow:hidden;margin:7px 0 3px}
+#mfill{height:100%;width:0%;border-radius:4px;background:linear-gradient(90deg,#2a6,#ea0,#e53);transition:width .3s}
+.mrdg{display:flex;justify-content:space-between;font-size:10px;color:var(--tdim);margin-top:3px}
+.lmbtn{width:100%;padding:12px;background:#e8a020;color:#0f0900;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;border-radius:6px;margin-bottom:11px}
+.lmbtn.stop{background:var(--red);color:#fff}
+.wb-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+.wb-card{border-radius:6px;padding:11px 9px;border:1px solid var(--brd);cursor:pointer;transition:all .2s}
+.wb-card.sel{border-color:var(--amb)}
+.wb-name{font-size:12px;color:var(--txt);margin-bottom:1px}
+.wb-k{font-size:19px;font-family:var(--serif);color:var(--ahi)}
+.print-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-top:7px}
+.print-cell{background:var(--bg2);border:1px solid var(--brd);border-radius:6px;padding:10px;text-align:center}
+.print-size{font-size:13px;color:var(--amb);font-weight:700}
+.print-qual.good{color:var(--grn)}.print-qual.ok{color:var(--ahi)}.print-qual.poor{color:var(--red)}
+.hist-wrap{display:flex;gap:2px;align-items:flex-end;height:72px;background:var(--bg2);border:1px solid var(--brd);border-radius:6px;padding:7px;margin:11px 0}
+.hist-bar{flex:1;border-radius:2px 2px 0 0;min-height:2px;transition:height .4s}
+.crop-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--brd);font-size:12px}
+.crop-row:last-child{border-bottom:none}
+.flash-line{flex:1;height:2px;background:linear-gradient(90deg,var(--ahi),transparent)}
+/* DASHBOARD */
+#panel-dash .pi{padding:14px}
+.dash-greeting{padding-bottom:16px;border-bottom:1px solid var(--brd);margin-bottom:18px}
+.dash-greeting h2{font-family:var(--serif);font-size:26px;color:var(--ahi);margin-bottom:4px;transition:color .3s}
+.dash-greeting p{font-size:11px;color:var(--tdim);line-height:1.55}
+.dash-sec{margin-bottom:20px}
+.dash-sec-title{font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:var(--adim);margin-bottom:10px;display:flex;align-items:center;gap:7px}
+.dash-sec-title::after{content:"";flex:1;height:1px;background:var(--brd)}
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.dtool{background:var(--surf);border:1px solid var(--brd);border-radius:10px;padding:13px 12px;cursor:pointer;transition:border-color .18s,background .18s;display:flex;flex-direction:column;gap:4px}
+.dtool:active{background:var(--surf2);border-color:var(--adim)}
+.dtool.wide{grid-column:span 2;flex-direction:row;align-items:center;gap:12px}
+.dtool.wide .dtool-body{flex:1}
+.di{font-size:22px;line-height:1}
+.dn{font-size:12px;color:var(--txt);font-weight:700;line-height:1.2}
+.dd{font-size:10px;color:var(--tdim);line-height:1.4;margin-top:1px}
+.dtool.wide .di{font-size:26px}
+/* BOTTOM NAV */
+#bnav{position:fixed;bottom:0;left:0;right:0;z-index:200;background:rgba(15,9,0,.97);backdrop-filter:blur(16px);border-top:1px solid var(--brd);padding-bottom:env(safe-area-inset-bottom);display:grid;grid-template-columns:repeat(5,1fr)}
+.nbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:9px 3px 7px;color:var(--tdim);font-size:8px;letter-spacing:.05em;text-transform:uppercase;transition:color .2s;gap:3px}
+.ni{font-size:19px;line-height:1}
+.nbtn.active{color:#e8a020}
+body.dig .nbtn.active{color:var(--dig)}
+body.dig .logo{border-color:var(--dig)}
+body.dig #hdr-title h1{color:var(--dig)}
+body.dig .dash-greeting h2{color:var(--dighi)}
+body.dig .dash-sec-title{color:var(--digdim)}
+
+/* SKILL LEVEL BADGES */
+.skill-badge{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:8px;font-size:9px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;margin-bottom:6px;flex-shrink:0}
+.sb-beg{background:rgba(76,175,106,.15);border:1px solid rgba(76,175,106,.3);color:#6dcc88}
+.sb-ent{background:rgba(232,160,32,.12);border:1px solid rgba(232,160,32,.25);color:#e8a020}
+.sb-adv{background:rgba(224,80,48,.12);border:1px solid rgba(224,80,48,.25);color:#e05030}
+.dtool .skill-badge{margin-bottom:0;margin-top:2px}
+/* Highlight beginner tools when beginner mode active */
+body.skill-beg .dtool[data-level="beg"]{border-color:rgba(76,175,106,.35);background:rgba(76,175,106,.04)}
+body.skill-beg .dtool[data-level="beg"]:active{border-color:#4caf6a}
+/* GUIDE CARDS */
+.dguide{
+  background:#0d1f1a;
+  border:1px solid #1e4438;
+  border-radius:10px;padding:13px 12px;
+  cursor:pointer;transition:border-color .18s,background .18s;
+  display:flex;flex-direction:column;gap:4px;
+  position:relative;
+}
+.dguide:active{background:#112920;border-color:#2a6050}
+.dguide.wide{grid-column:span 2;flex-direction:row;align-items:center;gap:12px}
+.dguide.wide .dtool-body{flex:1}
+.guide-label{font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:#3a8a6a;font-weight:700;margin-bottom:2px}
+.dguide .di{font-size:22px;line-height:1}
+.dguide .dn{font-size:12px;color:#a0d4c0;font-weight:700;line-height:1.2}
+.dguide .dd{font-size:10px;color:#4a7a68;line-height:1.4;margin-top:1px}
+/* GUIDE PANELS */
+.guide-hero{background:linear-gradient(135deg,#0d1f1a,#112920);border:1px solid #1e4438;border-radius:var(--r);padding:18px 16px;margin-bottom:14px;text-align:center}
+.guide-hero-icon{font-size:40px;margin-bottom:10px}
+.guide-hero h2{font-family:var(--serif);font-size:22px;color:#7ddbb8;margin-bottom:6px}
+.guide-hero p{font-size:12px;color:#4a7a68;line-height:1.6}
+.guide-tag{display:inline-block;padding:2px 8px;background:rgba(61,138,106,.15);border:1px solid rgba(61,138,106,.25);border-radius:8px;font-size:9px;color:#3a8a6a;margin:2px;text-transform:uppercase;letter-spacing:.07em}
+.gtopic{background:var(--surf);border:1px solid var(--brd);border-radius:var(--r);margin-bottom:10px;overflow:hidden}
+.gtopic-head{display:flex;justify-content:space-between;align-items:center;padding:13px 14px;cursor:pointer;user-select:none}
+.gtopic-head h3{font-size:13px;color:var(--txt);font-weight:700}
+.gtopic-head .gicon{font-size:18px}
+.gtopic-arrow{font-size:12px;color:var(--tdim);transition:transform .2s}
+.gtopic.open .gtopic-arrow{transform:rotate(90deg)}
+.gtopic-body{display:none;padding:0 14px 14px;font-size:12px;line-height:1.7;color:var(--tdim)}
+.gtopic.open .gtopic-body{display:block}
+.gtopic-body strong{color:var(--txt)}
+.gtopic-body .example{background:var(--bg2);border-left:3px solid #1e4438;border-radius:0 6px 6px 0;padding:10px 12px;margin:10px 0;color:#7ab8a0;font-size:11px;line-height:1.6}
+.gtopic-body ul{padding-left:16px;margin:8px 0}
+.gtopic-body ul li{margin-bottom:6px}
+.gtopic-body .img-placeholder{background:var(--bg2);border:1px solid var(--brd);border-radius:6px;padding:20px;text-align:center;color:var(--tmute);font-size:11px;margin:10px 0}
+</style>
+</head>
+<body>
+<div id="app">
+<header id="hdr">
+  <div class="logo">&#x1f4f7;</div>
+  <div id="hdr-title"><h1>f/you</h1><small id="hdr-sub">Film tools</small></div>
+  <div id="modetog">
+    <button class="mtbtn on-film" id="btn-film">&#x1f39e; Film</button>
+    <button class="mtbtn" id="btn-dig">&#x1f4f7; Digital</button>
+  </div>
+</header>
+<main id="content">
+<!-- DASHBOARD -->
+<section id="panel-dash" class="panel active"><div class="pi">
+  <div class="dash-greeting"><h2 id="dash-h">Film Tools</h2><p id="dash-sub">Tap a tool to open it.</p></div>
+  <div id="dash-film">
+    <div class="dash-sec"><div class="dash-sec-title">Exposure</div><div class="dash-grid">
+      <div class="dtool" data-p="s16" data-level="beg"><span class="skill-badge sb-beg">&#x25cf; Beginner</span><div class="di">&#x2600;&#xfe0f;</div><div class="dn">Sunny 16</div><div class="dd">Exposure without a meter</div></div>
+      <div class="dtool" data-p="lm" data-level="beg"><span class="skill-badge sb-beg">&#x25cf; Beginner</span><div class="di">&#x1f4e1;</div><div class="dn">Light Meter</div><div class="dd">Read light with your phone</div></div>
+      <div class="dtool" data-p="rec" data-level="adv"><span class="skill-badge sb-adv">&#x25cf; Advanced</span><div class="di">&#x23f1;</div><div class="dn">Reciprocity</div><div class="dd">Fix long exposures for film</div></div>
+      <div class="dtool" data-p="pp" data-level="ent"><span class="skill-badge sb-ent">&#x25cf; Enthusiast</span><div class="di">&#x2b06;&#xfe0f;</div><div class="dn">Push / Pull</div><div class="dd">Shoot at a different ISO</div></div>
+      <div class="dguide wide" data-p="guide-exposure"><div class="di">&#x1f4d6;</div><div class="dtool-body"><div class="guide-label">Guide</div><div class="dn">Exposure Fundamentals</div><div class="dd">How light, aperture, shutter and ISO all connect</div></div></div>
+    </div></div>
+    <div class="dash-sec"><div class="dash-sec-title">Lens &amp; Focus</div><div class="dash-grid">
+      <div class="dtool" data-p="dof" data-level="beg"><span class="skill-badge sb-beg">&#x25cf; Beginner</span><div class="di">&#x1f52d;</div><div class="dn">Depth of Field</div><div class="dd">How much will be sharp?</div></div>
+      <div class="dtool" data-p="hf" data-level="ent"><span class="skill-badge sb-ent">&#x25cf; Enthusiast</span><div class="di">&#x1f4cd;</div><div class="dn">Hyperfocal</div><div class="dd">Near-to-infinity sharpness</div></div>
+      <div class="dtool" data-p="ff" data-level="ent"><span class="skill-badge sb-ent">&#x25cf; Enthusiast</span><div class="di">&#x1f518;</div><div class="dn">Filters</div><div class="dd">ND, polariser, colour</div></div>
+      <div class="dtool" data-p="zone" data-level="adv"><span class="skill-badge sb-adv">&#x25cf; Advanced</span><div class="di">&#x25d0;</div><div class="dn">Zone System</div><div class="dd">Ansel Adams B&amp;W zones</div></div>
+      <div class="dguide wide" data-p="guide-composition"><div class="di">&#x1f5bc;&#xfe0f;</div><div class="dtool-body"><div class="guide-label">Guide</div><div class="dn">Composition</div><div class="dd">Rule of thirds, leading lines, framing and more</div></div></div>
+      <div class="dguide wide" data-p="guide-lenses"><div class="di">&#x1f50d;</div><div class="dtool-body"><div class="guide-label">Guide</div><div class="dn">Lens Types</div><div class="dd">Wide, standard, telephoto — when to use each</div></div></div>
+    </div></div>
+    <div class="dash-sec"><div class="dash-sec-title">Reference</div><div class="dash-grid">
+      <div class="dtool" data-p="films" data-level="ent"><span class="skill-badge sb-ent">&#x25cf; Enthusiast</span><div class="di">&#x1f3ac;</div><div class="dn">Film Guide</div><div class="dd">Colour, B&amp;W and slide</div></div>
+      <div class="dtool" data-p="shots" data-level="beg"><span class="skill-badge sb-beg">&#x25cf; Beginner</span><div class="di">&#x1f39e;</div><div class="dn">Shots Counter</div><div class="dd">Frames left on your roll</div></div>
+      <div class="dtool wide" data-p="ev" data-level="adv"><span class="skill-badge sb-adv">&#x25cf; Advanced</span><div class="di">&#x1f4ca;</div><div class="dtool-body"><div class="dn">EV Reference Chart</div><div class="dd">Exposure values for common scenes</div></div></div>
+    </div></div>
+  </div>
+  <div id="dash-dig" style="display:none">
+    <div class="dash-sec"><div class="dash-sec-title">Exposure</div><div class="dash-grid">
+      <div class="dtool" data-p="tri" data-level="beg"><span class="skill-badge sb-beg">&#x25cf; Beginner</span><div class="di">&#x25b3;</div><div class="dn">Exp. Triangle</div><div class="dd">Aperture, shutter &amp; ISO</div></div>
+      <div class="dtool" data-p="lm" data-level="beg"><span class="skill-badge sb-beg">&#x25cf; Beginner</span><div class="di">&#x1f4e1;</div><div class="dn">Light Meter</div><div class="dd">Read light with your phone</div></div>
+      <div class="dtool" data-p="flash" data-level="ent"><span class="skill-badge sb-ent">&#x25cf; Enthusiast</span><div class="di">&#x26a1;</div><div class="dn">Flash Guide</div><div class="dd">Guide number &amp; distance</div></div>
+      <div class="dtool" data-p="ff" data-level="ent"><span class="skill-badge sb-ent">&#x25cf; Enthusiast</span><div class="di">&#x1f518;</div><div class="dn">Filters</div><div class="dd">ND, polariser &amp; more</div></div>
+      <div class="dguide wide" data-p="guide-exposure"><div class="di">&#x1f4d6;</div><div class="dtool-body"><div class="guide-label">Guide</div><div class="dn">Exposure Fundamentals</div><div class="dd">How light, aperture, shutter and ISO all connect</div></div></div>
+      <div class="dguide wide" data-p="guide-lighting"><div class="di">&#x1f4a1;</div><div class="dtool-body"><div class="guide-label">Guide</div><div class="dn">Lighting Basics</div><div class="dd">Natural light, direction, quality and how to use it</div></div></div>
+    </div></div>
+    <div class="dash-sec"><div class="dash-sec-title">Lens &amp; Sensor</div><div class="dash-grid">
+      <div class="dtool" data-p="dof" data-level="beg"><span class="skill-badge sb-beg">&#x25cf; Beginner</span><div class="di">&#x1f52d;</div><div class="dn">Depth of Field</div><div class="dd">How much will be sharp?</div></div>
+      <div class="dtool" data-p="hf" data-level="ent"><span class="skill-badge sb-ent">&#x25cf; Enthusiast</span><div class="di">&#x1f4cd;</div><div class="dn">Hyperfocal</div><div class="dd">Near-to-infinity sharpness</div></div>
+      <div class="dtool" data-p="crop" data-level="ent"><span class="skill-badge sb-ent">&#x25cf; Enthusiast</span><div class="di">&#x1f532;</div><div class="dn">Crop Factor</div><div class="dd">What does your lens see?</div></div>
+      <div class="dtool" data-p="print" data-level="ent"><span class="skill-badge sb-ent">&#x25cf; Enthusiast</span><div class="di">&#x1f5a8;</div><div class="dn">Print Size</div><div class="dd">Max print from your MP</div></div>
+      <div class="dguide wide" data-p="guide-composition"><div class="di">&#x1f5bc;&#xfe0f;</div><div class="dtool-body"><div class="guide-label">Guide</div><div class="dn">Composition</div><div class="dd">Rule of thirds, leading lines, framing and more</div></div></div>
+      <div class="dguide wide" data-p="guide-lenses"><div class="di">&#x1f50d;</div><div class="dtool-body"><div class="guide-label">Guide</div><div class="dn">Lens Types</div><div class="dd">Wide, standard, telephoto — when to use each</div></div></div>
+    </div></div>
+    <div class="dash-sec"><div class="dash-sec-title">Reference</div><div class="dash-grid">
+      <div class="dtool" data-p="hist" data-level="beg"><span class="skill-badge sb-beg">&#x25cf; Beginner</span><div class="di">&#x1f4ca;</div><div class="dn">Histogram</div><div class="dd">Read your exposure graph</div></div>
+      <div class="dtool" data-p="wb" data-level="beg"><span class="skill-badge sb-beg">&#x25cf; Beginner</span><div class="di">&#x1f321;</div><div class="dn">White Balance</div><div class="dd">Colour temperature guide</div></div>
+      <div class="dtool" data-p="video" data-level="ent"><span class="skill-badge sb-ent">&#x25cf; Enthusiast</span><div class="di">&#x1f3a5;</div><div class="dn">Video Settings</div><div class="dd">Frame rate &amp; 180 rule</div></div>
+      <div class="dtool" data-p="ev" data-level="adv"><span class="skill-badge sb-adv">&#x25cf; Advanced</span><div class="di">&#x1f506;</div><div class="dn">EV Chart</div><div class="dd">Exposure value reference</div></div>
+    </div></div>
+  </div>
+</div></section>
+<!-- SUNNY 16 -->
+<section id="panel-s16" class="panel"><div class="pi">
+  <p class="pt">Sunny 16 Rule</p><p class="ps">Get an exposure without a meter</p>
+  <div class="blurb">On a <strong>bright sunny day</strong> set f/16 and shutter to <strong>1/ISO</strong>. So ISO 400 = 1/500s.</div>
+  <div class="card">
+    <div class="fld"><div class="flbl"><span>Brightness</span><button class="ibtn" data-t="Sharp dark shadow = full sun. Soft shadow = hazy. No shadow = overcast.">&#x24d8;</button></div>
+      <div class="sw"><select id="s16c">
+        <option value="4">Blazing - snow, sand, water</option>
+        <option value="3" selected>Full sun - clear shadows</option>
+        <option value="2">Hazy sun - soft shadows</option>
+        <option value="1">Overcast - no shadows</option>
+        <option value="0">Heavy cloud</option>
+        <option value="-1">Open shade / golden hour</option>
+        <option value="-2">Deep shade / after sunset</option>
+      </select></div></div>
+    <div class="fld"><div class="flbl"><span>ISO</span></div>
+      <div class="sw"><select id="s16i"><option value="100">ISO 100</option><option value="200">ISO 200</option><option value="400" selected>ISO 400</option><option value="800">ISO 800</option><option value="1600">ISO 1600</option><option value="3200">ISO 3200</option></select></div></div>
+    <div class="fld"><div class="flbl"><span>Subject moving?</span></div>
+      <div class="sw"><select id="s16m"><option value="0">Still - portraits, landscapes</option><option value="1">Walking slowly</option><option value="2">Running, cycling</option><option value="3">Fast sports, cars, birds</option></select></div></div>
+  </div>
+  <div class="rbox"><div class="rlbl">Suggested shutter speed</div><div class="rbig" id="s16ss">-</div><div class="rdesc" id="s16note"></div><div class="chips" id="s16chips"></div></div>
+  <div class="atip" id="s16tip"></div>
+  <div class="card" style="margin-top:14px"><div class="ctitle">Same exposure, different looks</div>
+    <p style="font-size:11px;color:var(--tdim);margin-bottom:11px;line-height:1.5">All these give <strong style="color:var(--txt)">identical brightness</strong>. Small f = blurry background. Fast shutter = frozen motion.</p>
+    <div class="egrid" id="s16grid"></div></div>
+</div></section>
+
+<!-- LIGHT METER -->
+<section id="panel-lm" class="panel"><div class="pi">
+  <p class="pt">Camera Light Meter</p><p class="ps">Use your phone camera to read the light</p>
+  <div class="blurb">A <strong>rough brightness guide</strong> using your phone. Not precision - bracket important shots.</div>
+  <div id="lmwrap"><video id="lmvid" autoplay playsinline muted></video><canvas id="lmcan" width="320" height="240"></canvas><div id="lmret"></div></div>
+  <div id="mbar"><div id="mfill"></div></div>
+  <div class="mrdg"><span>Dark</span><span id="mevlbl" style="color:var(--amb)">-</span><span>Bright</span></div>
+  <button class="lmbtn" id="lmtog">Start Camera Meter</button>
+  <div id="lmcard" style="display:none"><div class="card">
+    <div class="ctitle">ISO <span id="lmisoshow">400</span></div>
+    <div class="fld"><div class="flbl"><span>ISO</span></div><div class="sw"><select id="lmiso"><option value="100">100</option><option value="200">200</option><option value="400" selected>400</option><option value="800">800</option><option value="1600">1600</option><option value="3200">3200</option></select></div></div>
+    <div class="rbox"><div class="rlbl">Suggested settings</div><div class="rbig" id="lmsugg">-</div><div class="rdesc" id="lmscene"></div></div>
+  </div></div>
+</div></section>
+
+<!-- DOF -->
+<section id="panel-dof" class="panel"><div class="pi">
+  <p class="pt">Depth of Field</p><p class="ps">How much of your scene will be sharp?</p>
+  <div class="blurb"><strong>Wide aperture</strong> (f/1.8) = blurry background. <strong>Narrow</strong> (f/16) = everything sharp.</div>
+  <div class="card">
+    <div class="fld"><div class="flbl"><span>Format</span><button class="ibtn" data-t="35mm film or full-frame digital = Canon 5D, Sony A7. Crop sensor = APS-C like Fuji X-T, Canon 90D, Nikon Z50.">&#x24d8;</button></div>
+      <div class="sw"><select id="dofmt"><option value="0.030" selected>35mm / Full Frame</option><option value="0.020">APS-C</option><option value="0.047">Medium Format 6x6</option><option value="0.065">Medium Format 6x9</option><option value="0.100">Large Format 4x5</option></select></div></div>
+    <div class="fld"><div class="flbl"><span>Focal length (mm)</span></div><input type="number" id="doffl" value="50" min="8" max="800"/></div>
+    <div class="fld"><div class="flbl"><span>Aperture</span></div>
+      <div class="sw"><select id="dofap"><option value="1.4">f/1.4</option><option value="1.8">f/1.8</option><option value="2">f/2</option><option value="2.8">f/2.8</option><option value="4">f/4</option><option value="5.6">f/5.6</option><option value="8" selected>f/8</option><option value="11">f/11</option><option value="16">f/16</option><option value="22">f/22</option></select></div></div>
+    <div class="fld"><div class="flbl"><span>Distance to subject</span></div>
+      <div style="display:flex;gap:7px;align-items:center"><input type="number" id="dofdist" value="3" min="0.1" max="500" step="0.1" style="flex:1"/><span id="dofunit" style="color:var(--tdim);font-size:12px;flex-shrink:0">m</span></div></div>
+  </div>
+  <div class="rbox"><div class="rlbl">Total depth of field</div><div class="rbig" id="doftot">-</div><div class="rdesc" id="dofrange"></div><div class="dbar"><div class="dfill" id="dofbar"></div></div><div class="chips"><div class="chip"><span class="clbl">Nearest sharp</span><span class="cval" id="dofnear">-</span></div><div class="chip"><span class="clbl">Furthest sharp</span><span class="cval" id="doffar">-</span></div><div class="chip"><span class="clbl">Hyperfocal</span><span class="cval" id="dofhf">-</span></div></div></div>
+  <div class="atip" id="doftip"></div>
+</div></section>
+
+<!-- HYPERFOCAL -->
+<section id="panel-hf" class="panel"><div class="pi">
+  <p class="pt">Hyperfocal Distance</p><p class="ps">Maximum sharpness from near to infinity</p>
+  <div class="blurb">Focus here and everything from <strong>half this distance to infinity</strong> is sharp. Perfect for street photography.</div>
+  <div class="card">
+    <div class="fld"><div class="flbl"><span>Format</span></div><div class="sw"><select id="hfmt"><option value="0.030" selected>35mm / Full Frame</option><option value="0.020">APS-C</option><option value="0.047">MF 6x6</option><option value="0.065">MF 6x9</option><option value="0.100">LF 4x5</option></select></div></div>
+    <div class="fld"><div class="flbl"><span>Focal length (mm)</span></div><input type="number" id="hffl" value="50" min="8" max="500"/></div>
+    <div class="fld"><div class="flbl"><span>Aperture</span></div><div class="sw"><select id="hfap"><option value="1.4">f/1.4</option><option value="2">f/2</option><option value="2.8">f/2.8</option><option value="4">f/4</option><option value="5.6">f/5.6</option><option value="8" selected>f/8</option><option value="11">f/11</option><option value="16">f/16</option><option value="22">f/22</option></select></div></div>
+  </div>
+  <div class="rbox"><div class="rlbl">Focus your lens at</div><div class="rbig" id="hfdist">-</div><div class="rdesc">Everything from <strong id="hfnear" style="color:var(--ahi)">-</strong> to <strong style="color:var(--ahi)">infinity</strong> sharp</div></div>
+  <div class="atip" id="hftip"></div>
+  <div class="card" style="margin-top:14px"><div class="ctitle">All apertures at <span id="hffl2">50</span>mm</div><div id="hftbl"></div></div>
+</div></section>
+
+<!-- FILTERS -->
+<section id="panel-ff" class="panel"><div class="pi">
+  <p class="pt">Filter Factor</p><p class="ps">Adjust exposure when using filters</p>
+  <div class="blurb">Filters block light. Tap yours to see the shutter adjustment needed.</div>
+  <div class="card"><div class="ctitle">Tap your filter</div><div class="ffgrid" id="ffgrid"></div></div>
+  <div class="card">
+    <div class="fld"><div class="flbl"><span>Or enter factor manually</span><button class="ibtn" data-t="ND4 = factor 4 = 2 stops. ND8 = 3 stops. Usually printed on the filter rim.">&#x24d8;</button></div><input type="number" id="ffman" placeholder="e.g. 8 for ND8" min="1" max="100000"/></div>
+    <div class="fld"><div class="flbl"><span>Metered shutter speed</span></div><div class="sw"><select id="ffss"><option value="4000">1/4000s</option><option value="2000">1/2000s</option><option value="1000">1/1000s</option><option value="500">1/500s</option><option value="250">1/250s</option><option value="125" selected>1/125s</option><option value="60">1/60s</option><option value="30">1/30s</option><option value="15">1/15s</option><option value="8">1/8s</option><option value="4">1/4s</option><option value="2">1/2s</option><option value="1">1s</option></select></div></div>
+    <div class="fld"><div class="flbl"><span>Aperture</span></div><div class="sw"><select id="ffap"><option value="1.4">f/1.4</option><option value="2">f/2</option><option value="2.8">f/2.8</option><option value="4">f/4</option><option value="5.6">f/5.6</option><option value="8" selected>f/8</option><option value="11">f/11</option><option value="16">f/16</option><option value="22">f/22</option></select></div></div>
+  </div>
+  <div class="rbox"><div class="rlbl">Adjusted shutter speed</div><div class="rbig" id="ffresss">-</div><div class="rdesc" id="ffresdesc"></div><div class="chips"><div class="chip"><span class="clbl">Stops lost</span><span class="cval" id="ffstops">-</span></div><div class="chip"><span class="clbl">Aperture</span><span class="cval" id="ffresap">-</span></div></div></div>
+  <div class="atip" id="fftip"></div>
+</div></section>
+
+<!-- EV CHART -->
+<section id="panel-ev" class="panel"><div class="pi">
+  <p class="pt">EV Reference Chart</p><p class="ps">Exposure values for common scenes</p>
+  <div class="blurb"><strong>EV</strong> combines aperture and shutter into one brightness number. Works for any camera.</div>
+  <div class="card"><div class="ctitle">Calculate from your settings</div>
+    <div class="fld"><div class="flbl"><span>Aperture</span></div><div class="sw"><select id="evap"><option value="1.4">f/1.4</option><option value="2">f/2</option><option value="2.8">f/2.8</option><option value="4">f/4</option><option value="5.6">f/5.6</option><option value="8" selected>f/8</option><option value="11">f/11</option><option value="16">f/16</option><option value="22">f/22</option></select></div></div>
+    <div class="fld"><div class="flbl"><span>Shutter speed</span></div><div class="sw"><select id="evss"><option value="4000">1/4000s</option><option value="2000">1/2000s</option><option value="1000">1/1000s</option><option value="500">1/500s</option><option value="250">1/250s</option><option value="125" selected>1/125s</option><option value="60">1/60s</option><option value="30">1/30s</option><option value="15">1/15s</option><option value="8">1/8s</option><option value="4">1/4s</option><option value="2">1/2s</option><option value="1">1s</option></select></div></div>
+    <div class="rbox" style="margin-top:10px"><div class="rlbl">Exposure Value (ISO 100)</div><div class="rbig" id="evres">-</div><div class="rdesc" id="evmatch"></div></div>
+  </div>
+  <div class="card"><div class="ctitle">Scene reference (ISO 100)</div><table class="evt" id="evtbl"></table></div>
+</div></section>
+
+<!-- RECIPROCITY -->
+<section id="panel-rec" class="panel"><div class="pi">
+  <p class="pt">Reciprocity Failure</p><p class="ps">Correct long exposures for film</p>
+  <div class="blurb">Film needs <strong>more time than your meter says</strong> for long exposures. Digital sensors don't have this problem.</div>
+  <div class="card">
+    <div class="fld"><div class="flbl"><span>Metered time (seconds)</span></div><input type="number" id="recsec" value="4" min="0.5" max="3600" step="0.5"/></div>
+    <div class="fld"><div class="flbl"><span>Film stock</span></div>
+      <div class="sw"><select id="recfilm"><option value="kodak_portra">Kodak Portra 160/400/800</option><option value="kodak_gold">Kodak Gold / UltraMax</option><option value="kodak_tmax">Kodak T-MAX</option><option value="kodak_tri">Kodak Tri-X 400</option><option value="ilford_hp5">Ilford HP5 Plus</option><option value="ilford_fp4">Ilford FP4 Plus</option><option value="ilford_delta">Ilford Delta</option><option value="fuji_pro">Fujifilm Pro 400H</option><option value="fuji_acros">Fujifilm Acros 100 II</option><option value="cinestill">CineStill 800T</option></select></div></div>
+  </div>
+  <div class="rbox"><div class="rlbl">Actual time to use</div><div class="rbig" id="recres">-</div><div class="rdesc" id="recnote"></div><div class="chips"><div class="chip"><span class="clbl">Metered</span><span class="cval" id="recorig">-</span></div><div class="chip"><span class="clbl">Extra stops</span><span class="cval" id="recstops">-</span></div></div></div>
+  <div class="atip" id="rectip"></div>
+  <div class="card" style="margin-top:14px"><div class="ctitle">All stocks compared</div><div id="rectbl"></div></div>
+</div></section>
+
+<!-- PUSH PULL -->
+<section id="panel-pp" class="panel"><div class="pi">
+  <p class="pt">Push / Pull Guide</p><p class="ps">Shoot film at a different ISO than rated</p>
+  <div class="blurb"><strong>Pushing</strong> = higher ISO + longer dev. More grain, more contrast. <strong>Pulling</strong> = lower ISO + shorter dev. Softer tones.</div>
+  <div class="card">
+    <div class="fld"><div class="flbl"><span>ISO on the film box</span></div><div class="sw"><select id="ppbox"><option value="100">100</option><option value="200">200</option><option value="400" selected>400</option><option value="800">800</option><option value="1600">1600</option></select></div></div>
+    <div class="fld"><div class="flbl"><span>ISO you are shooting at</span><button class="ibtn" data-t="Your whole roll must be at the same ISO. Set on your camera's ISO dial.">&#x24d8;</button></div><div class="sw"><select id="ppshoot"><option value="25">25</option><option value="50">50</option><option value="100">100</option><option value="200">200</option><option value="400" selected>400</option><option value="800">800</option><option value="1600">1600</option><option value="3200">3200</option><option value="6400">6400</option></select></div></div>
+  </div>
+  <div class="rbox" id="pprbox"><div class="rlbl" id="ppdir">-</div><div class="rbig" id="ppstops">-</div><div class="rdesc" id="ppdesc"></div></div>
+  <div class="card" style="margin-top:14px"><div class="ctitle">What to tell your lab</div><p id="pplab" style="font-size:12px;line-height:1.65;color:var(--tdim)"></p></div>
+  <div class="card"><div class="ctitle">Effects at a glance</div><div class="ppgrid" id="ppgrid"></div></div>
+</div></section>
+
+<!-- ZONE SYSTEM -->
+<section id="panel-zone" class="panel"><div class="pi">
+  <p class="pt">Zone System</p><p class="ps">Ansel Adams' 11 zones of brightness</p>
+  <div class="blurb">Adams divided brightness into 11 zones - pure black (0) to pure white (X). Tap any zone. Essential for B&amp;W film.</div>
+  <div class="card"><div class="ctitle">Tap a zone to explore</div><div class="zstrip" id="zstrip"></div><div class="zlbls" id="zlbls"></div><div class="zinfo" id="zinfo"><span style="color:var(--tdim)">Tap a zone above</span></div></div>
+  <div class="card"><div class="ctitle">Quick metering tip</div>
+    <p style="font-size:12px;line-height:1.65;color:var(--tdim)">Your meter targets <strong style="color:var(--txt)">Zone V (middle grey)</strong>. Metering a white wall? Add <strong style="color:var(--txt)">+2 stops</strong>. Dark shadows? Subtract 2.</p>
+    <div class="atip" style="margin-top:11px">Meter your key highlight, expose 2-3 stops brighter, shadows fall naturally.</div>
+  </div>
+</div></section>
+
+<!-- FILM GUIDE -->
+<section id="panel-films" class="panel"><div class="pi">
+  <p class="pt">Film Stock Guide</p><p class="ps">Popular films and what they are best for</p>
+  <div class="card"><div class="ctitle">Colour Negative (C-41)</div><div class="fgrid" id="fcol"></div></div>
+  <div class="card"><div class="ctitle">Black and White</div><div class="fgrid" id="fbw"></div></div>
+  <div class="card"><div class="ctitle">Slide / Reversal (E-6)</div><div class="fgrid" id="fslide"></div></div>
+</div></section>
+
+<!-- SHOTS COUNTER -->
+<section id="panel-shots" class="panel"><div class="pi">
+  <p class="pt">Shots Counter</p><p class="ps">Track frames left on your roll</p>
+  <div class="card" id="activecard"><div class="ctitle">Active roll: <span id="rollname" style="color:#e8a020">None loaded</span></div><div class="bigcount" id="shotsleft">-</div><div class="countsub">frames remaining</div><div class="cbtns"><button class="cbtn" id="undoshot">&#x21a9;</button><button class="cbtn cshoot" id="shootbtn">SHOOT</button><button class="cbtn" id="addbtn">+1</button></div></div>
+  <div class="card"><div class="ctitle">Load a new roll</div>
+    <div class="fld"><div class="flbl"><span>Roll name</span></div><input type="text" id="newname" placeholder="e.g. HP5 - Edinburgh trip"/></div>
+    <div class="fld"><div class="flbl"><span>Exposures</span></div><div class="sw"><select id="newexp"><option value="12">12</option><option value="24">24</option><option value="36" selected>36</option><option value="0">120 / No limit</option></select></div></div>
+    <button class="lmbtn" id="loadroll" style="margin-bottom:0;margin-top:11px">Load Roll</button>
+  </div>
+  <div class="card"><div class="ctitle">Your rolls</div><div id="rolllist"></div></div>
+</div></section>
+
+<!-- EXPOSURE TRIANGLE -->
+<section id="panel-tri" class="panel"><div class="pi">
+  <p class="pt">Exposure Triangle</p><p class="ps">How aperture, shutter and ISO work together</p>
+  <div class="blurb">Change any one setting and you change brightness - but also the <strong>look of the photo</strong>.</div>
+  <div class="card">
+    <div class="fld"><div class="flbl"><span>Aperture</span><button class="ibtn" data-t="Controls brightness AND depth of field. f/1.4 = more light, blurry background. f/16 = less light, everything sharp.">&#x24d8;</button></div><div class="sw"><select id="tri-ap"><option value="1.4">f/1.4 - wide, blurry background</option><option value="2">f/2</option><option value="2.8">f/2.8</option><option value="4">f/4</option><option value="5.6">f/5.6</option><option value="8" selected>f/8</option><option value="11">f/11</option><option value="16">f/16</option><option value="22">f/22 - narrow, all sharp</option></select></div></div>
+    <div class="fld"><div class="flbl"><span>Shutter speed</span><button class="ibtn" data-t="Controls brightness AND motion. 1/1000 = frozen. 1/15 = motion blur, can be creative.">&#x24d8;</button></div><div class="sw"><select id="tri-ss"><option value="4000">1/4000s - freezes fastest motion</option><option value="1000">1/1000s - freezes sports</option><option value="250">1/250s - safe handheld</option><option value="125" selected>1/125s</option><option value="60">1/60s - minimum handheld</option><option value="30">1/30s - risk of blur</option><option value="15">1/15s</option><option value="4">1/4s - needs tripod</option><option value="1">1s</option></select></div></div>
+    <div class="fld"><div class="flbl"><span>ISO</span><button class="ibtn" data-t="Controls brightness AND noise. ISO 100 = cleanest. ISO 3200 = works in dark but adds noise.">&#x24d8;</button></div><div class="sw"><select id="tri-iso"><option value="100">ISO 100 - cleanest</option><option value="200">ISO 200</option><option value="400" selected>ISO 400</option><option value="800">ISO 800</option><option value="1600">ISO 1600</option><option value="3200">ISO 3200 - noisy, works in dark</option></select></div></div>
+  </div>
+  <div class="rbox"><div class="rlbl">Exposure Value</div><div class="rbig" id="tri-ev">-</div><div class="rdesc" id="tri-desc"></div></div>
+  <div class="card" style="margin-top:14px"><div class="ctitle">Trade-offs right now</div><div id="tri-tradeoffs"></div></div>
+</div></section>
+
+<!-- FLASH -->
+<section id="panel-flash" class="panel"><div class="pi">
+  <p class="pt">Flash Guide</p><p class="ps">Guide number, distance and power</p>
+  <div class="blurb">The <strong>Guide Number (GN)</strong> rates your flash power. Use it to find the right aperture or max range.</div>
+  <div class="card">
+    <div class="fld"><div class="flbl"><span>Guide number</span><button class="ibtn" data-t="In your flash manual. Built-in ~GN12. Budget speedlite ~GN40. Pro ~GN60. In metres at ISO 100.">&#x24d8;</button></div><input type="number" id="fl-gn" value="40" min="1" max="500"/></div>
+    <div class="fld"><div class="flbl"><span>Flash power</span></div><div class="sw"><select id="fl-power"><option value="1">Full (1/1)</option><option value="0.707">Half (1/2)</option><option value="0.5">Quarter (1/4)</option><option value="0.354">1/8</option><option value="0.25">1/16</option><option value="0.177">1/32</option></select></div></div>
+    <div class="fld"><div class="flbl"><span>ISO</span></div><div class="sw"><select id="fl-iso"><option value="100" selected>ISO 100</option><option value="200">ISO 200</option><option value="400">ISO 400</option><option value="800">ISO 800</option></select></div></div>
+    <div class="fld"><div class="flbl"><span>Find</span></div><div class="sw"><select id="fl-mode"><option value="ap">Distance - what aperture to use?</option><option value="dist">Aperture - how far does flash reach?</option></select></div></div>
+    <div class="fld" id="fl-dist-fld"><div class="flbl"><span>Distance to subject</span></div><div style="display:flex;gap:7px;align-items:center"><input type="number" id="fl-dist" value="3" min="0.1" max="50" step="0.1" style="flex:1"/><span id="fl-unit" style="color:var(--tdim);font-size:12px;flex-shrink:0">m</span></div></div>
+    <div class="fld" id="fl-ap-fld" style="display:none"><div class="flbl"><span>Aperture</span></div><div class="sw"><select id="fl-ap"><option value="1.4">f/1.4</option><option value="2">f/2</option><option value="2.8">f/2.8</option><option value="4">f/4</option><option value="5.6">f/5.6</option><option value="8" selected>f/8</option><option value="11">f/11</option><option value="16">f/16</option></select></div></div>
+  </div>
+  <div class="rbox"><div class="rlbl" id="fl-rlbl">Result</div><div class="rbig" id="fl-result">-</div><div class="rdesc" id="fl-desc"></div></div>
+  <div style="display:flex;align-items:center;padding:13px;background:var(--bg2);border:1px solid var(--brd);border-radius:6px;margin:11px 0;gap:8px"><span style="font-size:24px">&#x1f4f7;&#x26a1;</span><div class="flash-line"></div><span style="font-size:24px">&#x1f9cd;</span></div>
+  <div class="atip" id="fl-tip"></div>
+  <div class="card" style="margin-top:14px"><div class="ctitle">Key flash rules</div>
+    <div style="font-size:12px;line-height:1.8;color:var(--tdim)">
+      <p>Aperture controls flash brightness. Shutter controls ambient light.</p>
+      <p>Sync speed is usually 1/200-1/250s. Faster = black bands.</p>
+      <p>Double the distance = 2 stops less flash (inverse square law).</p>
+      <p>Bouncing off a white ceiling loses ~2 stops but looks beautiful.</p>
+    </div>
+  </div>
+</div></section>
+
+<!-- CROP FACTOR -->
+<section id="panel-crop" class="panel"><div class="pi">
+  <p class="pt">Crop Factor</p><p class="ps">What does your lens actually see?</p>
+  <div class="blurb">A crop sensor uses only the centre of the image. A 50mm lens on APS-C <strong>behaves like 75mm</strong>.</div>
+  <div class="card">
+    <div class="fld"><div class="flbl"><span>Your camera</span><button class="ibtn" data-t="Canon 5D, Sony A7, Nikon Z6 = Full Frame. Canon 90D/Rebel, Fuji X-T, Sony A6000 = APS-C. Olympus, Panasonic = Micro Four Thirds.">&#x24d8;</button></div>
+      <div class="sw"><select id="crop-sensor"><option value="1.0">Full Frame (Canon 5D, Sony A7, Nikon Z6)</option><option value="1.5">APS-C 1.5x (Nikon, Sony, Fuji, Pentax)</option><option value="1.6" selected>APS-C 1.6x (Canon 90D, Rebel)</option><option value="2.0">Micro Four Thirds (Olympus, Panasonic)</option><option value="2.7">1-inch sensor</option></select></div></div>
+    <div class="fld"><div class="flbl"><span>Lens focal length (mm)</span></div><input type="number" id="crop-fl" value="35" min="1" max="2000"/></div>
+  </div>
+  <div class="rbox"><div class="rlbl">Full-frame equivalent</div><div class="rbig" id="crop-equiv">-</div><div class="rdesc" id="crop-desc"></div></div>
+  <div class="card" style="margin-top:14px"><div class="ctitle">Common lenses on your sensor</div><div id="crop-table"></div></div>
+</div></section>
+
+<!-- HISTOGRAM -->
+<section id="panel-hist" class="panel"><div class="pi">
+  <p class="pt">Histogram Guide</p><p class="ps">Read your camera exposure graph</p>
+  <div class="blurb">Left = black, right = white. Shows over/under-exposure even in bright sunlight when the LCD looks wrong.</div>
+  <div class="card">
+    <div class="ctitle">Tap a scenario</div>
+    <div id="hist-scenarios"></div>
+    <div class="hist-wrap" id="hist-display"></div>
+    <div style="display:flex;justify-content:space-between;font-size:8px;color:var(--tmute);padding:0 3px;margin-top:2px"><span>Black</span><span>Shadows</span><span>Midtones</span><span>Highlights</span><span>White</span></div>
+    <div class="rbox" style="margin-top:11px"><div class="rlbl">Reading</div><div class="rbig sm" id="hist-verdict">-</div><div class="rdesc" id="hist-advice"></div></div>
+  </div>
+  <div class="card"><div class="ctitle">Golden rules</div>
+    <div style="font-size:12px;line-height:1.8;color:var(--tdim)">
+      <p><strong style="color:var(--txt)">Expose to the right</strong> - as far right as possible without clipping. Digital captures more in bright areas.</p>
+      <p><strong style="color:var(--txt)">Clipping</strong> = spike jammed against the right wall = blown highlights with no detail.</p>
+      <p><strong style="color:var(--txt)">Dark scenes can be correct</strong> - a night histogram peaking left is right, not wrong.</p>
+    </div>
+  </div>
+</div></section>
+
+<!-- WHITE BALANCE -->
+<section id="panel-wb" class="panel"><div class="pi">
+  <p class="pt">White Balance</p><p class="ps">Colour temperature reference guide</p>
+  <div class="blurb">Different lights have different <strong>colour temperatures</strong> in Kelvin. Tungsten = warm/orange. Daylight = neutral. Shade = cool/blue.</div>
+  <div class="card"><div class="ctitle">WB presets - tap to explore</div><div class="wb-grid" id="wb-grid"></div></div>
+  <div class="card" id="wb-detail" style="display:none"><div class="ctitle" id="wb-detail-name"></div><div id="wb-detail-body" style="font-size:12px;line-height:1.65;color:var(--tdim)"></div></div>
+  <div class="card"><div class="ctitle">Custom Kelvin</div>
+    <div class="fld"><div class="flbl"><span>Temperature (K)</span></div><input type="number" id="wb-k" value="5500" min="1000" max="12000" step="100"/></div>
+    <div class="rbox" style="margin-top:10px"><div class="rlbl">This temperature matches</div><div class="rbig sm" id="wb-match">-</div><div class="rdesc" id="wb-desc"></div></div>
+  </div>
+</div></section>
+
+<!-- PRINT SIZE -->
+<section id="panel-print" class="panel"><div class="pi">
+  <p class="pt">Print Size Calculator</p><p class="ps">How large can you print your photo?</p>
+  <div class="blurb">Print quality depends on <strong>pixels per inch (PPI)</strong>. 300 PPI = professional. 200 = good. 150 = large prints from a distance.</div>
+  <div class="card">
+    <div class="fld"><div class="flbl"><span>Megapixels</span><button class="ibtn" data-t="iPhone 15 Pro = 48MP. Canon R5 = 50MP. Nikon Z7 = 45MP. Sony A7R V = 61MP. Most entry cameras = 24MP.">&#x24d8;</button></div><div class="sw"><select id="pr-mp"><option value="12">12 MP</option><option value="16">16 MP</option><option value="20">20 MP</option><option value="24" selected>24 MP (common)</option><option value="30">30 MP</option><option value="40">40 MP (Fuji X-T5)</option><option value="45">45 MP (Nikon Z7)</option><option value="50">50 MP (Canon R5)</option><option value="61">61 MP (Sony A7R V)</option></select></div></div>
+    <div class="fld"><div class="flbl"><span>Aspect ratio</span></div><div class="sw"><select id="pr-ratio"><option value="1.5" selected>3:2 - most DSLRs, mirrorless, 35mm film</option><option value="1.33">4:3 - Micro Four Thirds</option><option value="1.78">16:9 - video crop</option><option value="1.0">1:1 - square</option></select></div></div>
+  </div>
+  <div class="card"><div class="ctitle">Maximum print sizes</div><div class="print-grid" id="pr-grid"></div></div>
+  <div class="card"><div class="ctitle">Common sizes - quality at your resolution</div><div id="pr-common"></div></div>
+</div></section>
+
+<!-- VIDEO -->
+<section id="panel-video" class="panel"><div class="pi">
+  <p class="pt">Video Settings</p><p class="ps">Frame rate, shutter angle and the 180 rule</p>
+  <div class="blurb">Set shutter to <strong>double your frame rate</strong>. 24fps = 1/50s. 30fps = 1/60s. This is the cinema standard.</div>
+  <div class="card">
+    <div class="fld"><div class="flbl"><span>Frame rate</span><button class="ibtn" data-t="24fps = cinematic. 25fps = PAL/European. 30fps = American TV. 120fps = 4x slow-mo at 30fps.">&#x24d8;</button></div><div class="sw"><select id="vid-fps"><option value="24" selected>24 fps - cinematic</option><option value="25">25 fps - PAL / European</option><option value="30">30 fps - American TV</option><option value="48">48 fps - HFR</option><option value="50">50 fps - 2x slow-mo PAL</option><option value="60">60 fps - smooth / 2x slow-mo</option><option value="120">120 fps - 4x / 5x slow-mo</option><option value="240">240 fps - extreme slow-mo</option></select></div></div>
+    <div class="fld"><div class="flbl"><span>Shutter angle</span><button class="ibtn" data-t="180 degrees is the cinema standard - natural motion blur. 90 = sharper but can feel like video. 360 = maximum blur.">&#x24d8;</button></div><div class="sw"><select id="vid-angle"><option value="360">360 - maximum blur</option><option value="270">270</option><option value="180" selected>180 - cinema standard</option><option value="90">90 - sharper</option><option value="45">45 - staccato</option></select></div></div>
+  </div>
+  <div class="rbox"><div class="rlbl">Shutter speed to set</div><div class="rbig" id="vid-ss">-</div><div class="rdesc" id="vid-desc"></div></div>
+  <div class="card" style="margin-top:14px"><div class="ctitle">All angles at <span id="vid-fps2">24</span>fps</div><div id="vid-table"></div></div>
+  <div class="card"><div class="ctitle">Slow-motion playback</div><div id="vid-slowmo"></div></div>
+</div></section>
+
+<!-- SETTINGS -->
+<section id="panel-settings" class="panel"><div class="pi">
+  <p class="pt">Settings</p><p class="ps">Set your kit once, used everywhere</p>
+  <div class="card">
+    <div class="sgtitle">Camera and Film</div>
+    <div class="srow"><div class="sl"><div class="stitle">Default ISO</div><div class="sdesc">Pre-fills across all tools</div></div><div class="sr"><div class="sw"><select id="setiso"><option value="100">100</option><option value="200">200</option><option value="400">400</option><option value="800">800</option><option value="1600">1600</option><option value="3200">3200</option></select></div></div></div>
+    <div class="srow"><div class="sl"><div class="stitle">Default format</div><div class="sdesc">Pre-fills DOF and Hyperfocal</div></div><div class="sr"><div class="sw"><select id="setfmt"><option value="0.030">35mm / FF</option><option value="0.020">APS-C</option><option value="0.047">MF 6x6</option><option value="0.065">MF 6x9</option><option value="0.100">LF 4x5</option></select></div></div></div>
+    <div class="srow"><div class="sl"><div class="stitle">Default film stock</div><div class="sdesc">Pre-selects in Reciprocity</div></div><div class="sr"><div class="sw"><select id="setfilm" style="width:130px"><option value="kodak_portra">Portra</option><option value="kodak_gold">Gold</option><option value="kodak_tmax">T-MAX</option><option value="kodak_tri">Tri-X</option><option value="ilford_hp5">HP5</option><option value="ilford_fp4">FP4</option><option value="ilford_delta">Delta</option><option value="fuji_acros">Acros</option><option value="cinestill">CineStill</option></select></div></div></div>
+    <div class="srow"><div class="sl"><div class="stitle">Skill level</div><div class="sdesc">Labels tools on the dashboard</div></div><div class="sr"><div class="sw"><select id="setskill" style="width:130px"><option value="beg">Beginner</option><option value="ent" selected>Enthusiast</option><option value="adv">Advanced</option><option value="pro">Professional</option></select></div></div></div>
+    <div class="sgtitle" style="margin-top:16px">Display</div>
+    <div class="srow"><div class="sl"><div class="stitle">Distance units</div><div class="sdesc">DOF, Hyperfocal and Flash</div></div><div class="sr"><div class="sw"><select id="setunits"><option value="m">Metres</option><option value="ft">Feet</option></select></div></div></div>
+    <div class="sgtitle" style="margin-top:16px">About</div>
+    <p style="font-size:12px;line-height:1.7;color:var(--tdim);padding:9px 0"><strong style="color:var(--txt)">f/you</strong><br>All calculations are approximations. Always bracket shots that matter.</p>
+  </div>
+  <div class="svbadge" id="svbadge">Settings saved</div>
+</div></section>
+
+
+<!-- GUIDE: EXPOSURE FUNDAMENTALS -->
+<section id="panel-guide-exposure" class="panel"><div class="pi">
+  <div class="guide-hero">
+    <div class="guide-hero-icon">&#x1f4d6;</div>
+    <h2>Exposure Fundamentals</h2>
+    <p>Understanding how light becomes a photograph. The foundation of everything.</p>
+    <div style="margin-top:10px">
+      <span class="guide-tag">Beginner friendly</span>
+      <span class="guide-tag">Film &amp; Digital</span>
+    </div>
+  </div>
+
+  <div class="gtopic open">
+    <div class="gtopic-head"><span class="gicon">&#x2600;&#xfe0f;</span><h3>What is exposure?</h3><span class="gtopic-arrow">&#x25b6;</span></div>
+    <div class="gtopic-body">
+      <p>Exposure is simply <strong>how much light hits your film or sensor</strong>. Too little = dark, muddy photo. Too much = washed out, no detail. The goal is the right amount.</p>
+      <p>Three things control exposure — aperture, shutter speed, and ISO. Change one, and you change the brightness. But each also changes something else about how the photo <em>looks</em>.</p>
+      <div class="example">Think of it like filling a bucket with water. Aperture = size of the tap. Shutter speed = how long the tap is open. ISO = how sensitive your bucket is.</div>
+    </div>
+  </div>
+
+  <div class="gtopic">
+    <div class="gtopic-head"><span class="gicon">&#x1f4f7;</span><h3>Aperture — depth of field</h3><span class="gtopic-arrow">&#x25b6;</span></div>
+    <div class="gtopic-body">
+      <p>Aperture is the opening inside your lens. It's measured in <strong>f-stops</strong> — confusingly, a <em>smaller</em> number means a <em>wider</em> opening.</p>
+      <ul>
+        <li><strong>f/1.4 – f/2.8</strong> — wide open, lots of light, blurry background (portrait look)</li>
+        <li><strong>f/5.6 – f/8</strong> — middle ground, general use</li>
+        <li><strong>f/11 – f/22</strong> — narrow, less light, everything sharp (landscape look)</li>
+      </ul>
+      <div class="example">Portraits: use f/1.8 to blur the background and make your subject pop. Landscapes: use f/11 so near and far are both sharp.</div>
+      <p>Each full f-stop <strong>doubles or halves</strong> the light. f/8 lets in twice as much as f/11.</p>
+    </div>
+  </div>
+
+  <div class="gtopic">
+    <div class="gtopic-head"><span class="gicon">&#x23f1;</span><h3>Shutter speed — freezing motion</h3><span class="gtopic-arrow">&#x25b6;</span></div>
+    <div class="gtopic-body">
+      <p>Shutter speed is <strong>how long the shutter stays open</strong>. Faster = less light, but freezes movement. Slower = more light, but moving things blur.</p>
+      <ul>
+        <li><strong>1/1000s and faster</strong> — freezes fast sports, birds in flight</li>
+        <li><strong>1/125s – 1/250s</strong> — safe handheld, everyday use</li>
+        <li><strong>1/60s or slower</strong> — risk of blur from handshake</li>
+        <li><strong>1s+</strong> — use a tripod. Good for waterfalls, night scenes</li>
+      </ul>
+      <div class="example">Rule of thumb: don't handhold slower than 1/[focal length]. On a 50mm lens, don't go slower than 1/50s.</div>
+    </div>
+  </div>
+
+  <div class="gtopic">
+    <div class="gtopic-head"><span class="gicon">&#x1f4ca;</span><h3>ISO — sensitivity and noise</h3><span class="gtopic-arrow">&#x25b6;</span></div>
+    <div class="gtopic-body">
+      <p>ISO controls how sensitive your film or sensor is to light. Higher ISO = brighter image, but also <strong>more grain or digital noise</strong>.</p>
+      <ul>
+        <li><strong>ISO 100–200</strong> — cleanest, use in bright light</li>
+        <li><strong>ISO 400–800</strong> — good all-rounder, slightly visible grain</li>
+        <li><strong>ISO 1600–3200</strong> — indoor, evening, noticeable grain</li>
+        <li><strong>ISO 6400+</strong> — very dark scenes, heavy noise</li>
+      </ul>
+      <div class="example">On film, ISO is fixed for the whole roll. Digital lets you change it shot by shot. When in doubt, use the lowest ISO you can get away with.</div>
+    </div>
+  </div>
+
+  <div class="gtopic">
+    <div class="gtopic-head"><span class="gicon">&#x2696;&#xfe0f;</span><h3>The balancing act</h3><span class="gtopic-arrow">&#x25b6;</span></div>
+    <div class="gtopic-body">
+      <p>All three settings work together. If you make the image brighter with one, you need to make it darker with another to keep the same exposure.</p>
+      <div class="example">You want to freeze action (fast shutter). That lets in less light. So you open the aperture wider, or raise the ISO to compensate.</div>
+      <p>There is always a trade-off. That's the creative part. The right exposure is the one that serves the photo you're trying to make.</p>
+    </div>
+  </div>
+
+</div></section>
+
+<!-- GUIDE: COMPOSITION -->
+<section id="panel-guide-composition" class="panel"><div class="pi">
+  <div class="guide-hero">
+    <div class="guide-hero-icon">&#x1f5bc;&#xfe0f;</div>
+    <h2>Composition</h2>
+    <p>How you arrange elements in the frame. The difference between a snapshot and a photograph.</p>
+    <div style="margin-top:10px">
+      <span class="guide-tag">Beginner friendly</span>
+      <span class="guide-tag">Universal</span>
+    </div>
+  </div>
+
+  <div class="gtopic open">
+    <div class="gtopic-head"><span class="gicon">&#x22ef;</span><h3>Rule of thirds</h3><span class="gtopic-arrow">&#x25b6;</span></div>
+    <div class="gtopic-body">
+      <p>Divide your frame into a 3×3 grid. Place your <strong>subject on one of the four intersections</strong>, not dead centre. It creates natural tension and balance.</p>
+      <div class="img-placeholder">[ 3x3 grid — subject at intersection points ]</div>
+      <ul>
+        <li>Horizon line: put it on the top or bottom third, not the middle</li>
+        <li>Portrait: eyes on the upper third</li>
+        <li>Moving subject: leave space in front of them, not behind</li>
+      </ul>
+      <div class="example">Most cameras have a grid overlay in the viewfinder or screen. Turn it on and start noticing where your subjects naturally fall.</div>
+      <p>The rule of thirds is a <em>guideline</em>, not a law. Centred compositions work brilliantly for symmetry and stillness.</p>
+    </div>
+  </div>
+
+  <div class="gtopic">
+    <div class="gtopic-head"><span class="gicon">&#x27a1;&#xfe0f;</span><h3>Leading lines</h3><span class="gtopic-arrow">&#x25b6;</span></div>
+    <div class="gtopic-body">
+      <p>Lines that draw the viewer's eye through the frame — roads, rivers, fences, railways, shadows. They create <strong>depth and guide attention</strong> to your subject.</p>
+      <ul>
+        <li><strong>Converging lines</strong> (like a road disappearing into the distance) create strong depth</li>
+        <li><strong>Diagonal lines</strong> feel dynamic and energetic</li>
+        <li><strong>Curved lines</strong> feel gentle and natural</li>
+        <li><strong>Horizontal lines</strong> feel calm and stable</li>
+      </ul>
+      <div class="example">Stand on a railway platform, a long pier, or a corridor. The lines pull you in. Place your subject where they converge.</div>
+    </div>
+  </div>
+
+  <div class="gtopic">
+    <div class="gtopic-head"><span class="gicon">&#x1f7e9;</span><h3>Framing</h3><span class="gtopic-arrow">&#x25b6;</span></div>
+    <div class="gtopic-body">
+      <p>Use elements in the scene to <strong>create a frame within your frame</strong>. Doorways, arches, tunnels, overhanging branches, windows. This isolates your subject and adds depth.</p>
+      <div class="example">Shoot through a doorway to frame a person in the street beyond. The doorway tells the viewer exactly where to look.</div>
+      <p>The frame doesn't need to surround the entire subject — even a partial frame on one side is enough to create the effect.</p>
+    </div>
+  </div>
+
+  <div class="gtopic">
+    <div class="gtopic-head"><span class="gicon">&#x21f3;</span><h3>Negative space</h3><span class="gtopic-arrow">&#x25b6;</span></div>
+    <div class="gtopic-body">
+      <p>Empty space around your subject. Counterintuitively, <strong>more emptiness = more emphasis</strong> on what's there. It creates mood, loneliness, scale.</p>
+      <div class="example">A single figure against a vast grey sky. A lone tree in a snow field. The emptiness is the point — it makes the subject feel small or isolated.</div>
+      <p>Beginners fill the frame. Experienced photographers know when to leave it empty.</p>
+    </div>
+  </div>
+
+  <div class="gtopic">
+    <div class="gtopic-head"><span class="gicon">&#x1f4cf;</span><h3>Foreground, midground, background</h3><span class="gtopic-arrow">&#x25b6;</span></div>
+    <div class="gtopic-body">
+      <p>Three-dimensional scenes need depth cues to feel real in a 2D photo. Deliberately include elements at <strong>near, middle, and far distances</strong>.</p>
+      <ul>
+        <li>Foreground: flowers, rocks, a person — gives the viewer a way in</li>
+        <li>Midground: your main subject</li>
+        <li>Background: context, sky, landscape</li>
+      </ul>
+      <div class="example">Landscape shot: get low and include interesting foreground rocks. This makes the viewer feel like they're standing there, not just looking at a flat image.</div>
+    </div>
+  </div>
+
+  <div class="gtopic">
+    <div class="gtopic-head"><span class="gicon">&#x1f504;</span><h3>Break the rules</h3><span class="gtopic-arrow">&#x25b6;</span></div>
+    <div class="gtopic-body">
+      <p>Every rule above exists to be broken. Centre compositions work. Cutting off a subject's head can be deliberate. Tilted horizons create unease on purpose.</p>
+      <p>Learn the rules so you understand <em>why</em> they work — then break them with intention, not ignorance.</p>
+      <div class="example">Henri Cartier-Bresson broke every rule, and every photo was perfect. Rules are a starting point, not a ceiling.</div>
+    </div>
+  </div>
+
+</div></section>
+
+<!-- GUIDE: LIGHTING BASICS -->
+<section id="panel-guide-lighting" class="panel"><div class="pi">
+  <div class="guide-hero">
+    <div class="guide-hero-icon">&#x1f4a1;</div>
+    <h2>Lighting Basics</h2>
+    <p>Photography is literally "writing with light". How you use it changes everything.</p>
+    <div style="margin-top:10px">
+      <span class="guide-tag">Beginner friendly</span>
+      <span class="guide-tag">Film &amp; Digital</span>
+    </div>
+  </div>
+
+  <div class="gtopic open">
+    <div class="gtopic-head"><span class="gicon">&#x1f525;</span><h3>Quality of light: hard vs soft</h3><span class="gtopic-arrow">&#x25b6;</span></div>
+    <div class="gtopic-body">
+      <p>The most important thing about light isn't its brightness — it's its <strong>quality</strong>.</p>
+      <ul>
+        <li><strong>Hard light</strong> (small source, direct sun, bare flash) — sharp shadows, dramatic, harsh on faces</li>
+        <li><strong>Soft light</strong> (large source, overcast sky, bounced flash) — gentle shadows, flattering, even</li>
+      </ul>
+      <div class="example">Overcast days are a photographer's best friend. The clouds act as a giant softbox, wrapping the subject in beautiful even light. Beginners think they need sun — they don't.</div>
+      <p>The larger the light source relative to the subject, the softer it is. The sun is enormous, but it's so far away it becomes a small, hard source.</p>
+    </div>
+  </div>
+
+  <div class="gtopic">
+    <div class="gtopic-head"><span class="gicon">&#x27a1;&#xfe0f;</span><h3>Direction of light</h3><span class="gtopic-arrow">&#x25b6;</span></div>
+    <div class="gtopic-body">
+      <p>Where the light comes from dramatically changes how subjects look.</p>
+      <ul>
+        <li><strong>Front light</strong> (light behind you) — flat, even, safe. Beginner go-to but can look 2D</li>
+        <li><strong>Side light (45°)</strong> — creates texture and dimension. Most flattering for portraits</li>
+        <li><strong>Backlight</strong> (light behind subject) — creates silhouettes, rim light, dreamy glows. Dramatic but tricky to expose</li>
+        <li><strong>Top light</strong> (midday sun) — harsh shadows under eyes and nose. Avoid for portraits</li>
+      </ul>
+      <div class="example">For outdoor portraits, put the sun to the side and slightly behind your subject. Use a reflector or fill flash to soften the shadows on their face.</div>
+    </div>
+  </div>
+
+  <div class="gtopic">
+    <div class="gtopic-head"><span class="gicon">&#x1f305;</span><h3>Golden hour and blue hour</h3><span class="gtopic-arrow">&#x25b6;</span></div>
+    <div class="gtopic-body">
+      <p><strong>Golden hour</strong> is the hour after sunrise and before sunset. The sun is low, light is warm, soft and directional. Every photographer's favourite time.</p>
+      <p><strong>Blue hour</strong> is the 20–40 minutes after sunset (or before sunrise). The sky turns a deep blue. City lights and sky balance perfectly. Magical for urban shots.</p>
+      <div class="example">Set an alarm. Get to your location 20 minutes before golden hour starts. The light changes fast and the best 10 minutes can be gone before you've set up.</div>
+      <p>Midday harsh sun is the hardest light to work with. If you're out then, shoot in shade, or make the harshness part of the image deliberately.</p>
+    </div>
+  </div>
+
+  <div class="gtopic">
+    <div class="gtopic-head"><span class="gicon">&#x1f321;</span><h3>Colour temperature</h3><span class="gtopic-arrow">&#x25b6;</span></div>
+    <div class="gtopic-body">
+      <p>Different light sources have different colour casts. Your eyes adapt automatically. Your camera doesn't — unless you tell it to with <strong>white balance</strong>.</p>
+      <ul>
+        <li>Tungsten / incandescent — warm orange (~3200K)</li>
+        <li>Daylight — neutral (~5500K)</li>
+        <li>Shade / overcast — cool blue (~7000K)</li>
+      </ul>
+      <div class="example">Shooting indoors under tungsten bulbs? Set white balance to Tungsten/Incandescent to get neutral colours. Or leave it on Auto — most cameras handle this well now.</div>
+      <p>On film, you're committed. Daylight film under tungsten goes very orange. Tungsten film (like CineStill 800T) in daylight goes blue. This can be a creative choice.</p>
+    </div>
+  </div>
+
+  <div class="gtopic">
+    <div class="gtopic-head"><span class="gicon">&#x1f50d;</span><h3>Finding good light indoors</h3><span class="gtopic-arrow">&#x25b6;</span></div>
+    <div class="gtopic-body">
+      <p>Natural window light is the most beautiful light for indoor portraits. Position your subject <strong>at a 45° angle to a large window</strong>.</p>
+      <ul>
+        <li>Face towards the window = bright, even light</li>
+        <li>Side to the window = dramatic shadows, dimension</li>
+        <li>Back to window = silhouette or rim light effect</li>
+      </ul>
+      <div class="example">Overcast days give the softest window light. The whole sky becomes your light source. Avoid mixing window light with artificial lights — the different colour temperatures clash.</div>
+    </div>
+  </div>
+
+</div></section>
+
+<!-- GUIDE: LENS TYPES -->
+<section id="panel-guide-lenses" class="panel"><div class="pi">
+  <div class="guide-hero">
+    <div class="guide-hero-icon">&#x1f50d;</div>
+    <h2>Lens Types</h2>
+    <p>Every focal length sees the world differently. Choosing the right one is a creative decision.</p>
+    <div style="margin-top:10px">
+      <span class="guide-tag">Film &amp; Digital</span>
+      <span class="guide-tag">Enthusiast</span>
+    </div>
+  </div>
+
+  <div class="gtopic open">
+    <div class="gtopic-head"><span class="gicon">&#x1f4cf;</span><h3>Focal length and perspective</h3><span class="gtopic-arrow">&#x25b6;</span></div>
+    <div class="gtopic-body">
+      <p>Focal length (in mm) controls <strong>how much of the scene you see</strong> and how perspective is compressed or stretched. It's one of the biggest creative choices you make.</p>
+      <p>These numbers assume a 35mm / full-frame camera. On a crop sensor, multiply by the crop factor (usually 1.5x or 1.6x).</p>
+      <div class="example">A 50mm lens on a full-frame camera sees roughly what your eye sees. On a 1.6x crop sensor, a 50mm behaves like a 80mm — more zoomed in.</div>
+    </div>
+  </div>
+
+  <div class="gtopic">
+    <div class="gtopic-head"><span class="gicon">&#x1f30e;</span><h3>Ultra-wide (10–24mm)</h3><span class="gtopic-arrow">&#x25b6;</span></div>
+    <div class="gtopic-body">
+      <p>Dramatic perspective distortion. Gets a huge amount of the scene in frame. Things close to the lens look enormous; things far away look tiny.</p>
+      <ul>
+        <li><strong>Best for:</strong> Architecture, interiors, dramatic landscapes, astrophotography</li>
+        <li><strong>Avoid for:</strong> Portraits — faces look distorted if you get too close</li>
+        <li><strong>Character:</strong> Dynamic, dramatic, immersive</li>
+      </ul>
+      <div class="example">Get very close to a foreground subject with a 14mm lens. The subject looks massive, the background looks tiny. Creates a sense of being inside the scene.</div>
+    </div>
+  </div>
+
+  <div class="gtopic">
+    <div class="gtopic-head"><span class="gicon">&#x1f3d9;&#xfe0f;</span><h3>Wide angle (24–35mm)</h3><span class="gtopic-arrow">&#x25b6;</span></div>
+    <div class="gtopic-body">
+      <p>The most versatile range. Wide enough to show context, not so wide it distorts. The <strong>35mm is one of the most popular street photography focal lengths</strong> of all time.</p>
+      <ul>
+        <li><strong>Best for:</strong> Street, documentary, landscapes, environmental portraits</li>
+        <li><strong>35mm film classic:</strong> Used by Garry Winogrand, Cartier-Bresson</li>
+        <li><strong>Character:</strong> Natural, contextual, immersive but not distorted</li>
+      </ul>
+      <div class="example">The 35mm lets you be close to your subject while still showing where they are. Great for travel — you can shoot quickly without constantly backing up.</div>
+    </div>
+  </div>
+
+  <div class="gtopic">
+    <div class="gtopic-head"><span class="gicon">&#x1f441;&#xfe0f;</span><h3>Standard (50mm)</h3><span class="gtopic-arrow">&#x25b6;</span></div>
+    <div class="gtopic-body">
+      <p>Closest to how human vision perceives the world. No distortion, no compression. <strong>The best learning lens</strong> — it forces you to move to compose.</p>
+      <ul>
+        <li><strong>Best for:</strong> Everything — street, portraits, documentary, everyday</li>
+        <li><strong>Why to own one:</strong> Usually fast (f/1.4–f/1.8), light, affordable, versatile</li>
+        <li><strong>Character:</strong> Natural, honest, unobtrusive</li>
+      </ul>
+      <div class="example">The "nifty fifty" f/1.8 is the recommended first prime lens. It's cheap, sharp, teaches composition fundamentals, and performs brilliantly in low light.</div>
+    </div>
+  </div>
+
+  <div class="gtopic">
+    <div class="gtopic-head"><span class="gicon">&#x1f465;</span><h3>Short telephoto (85–105mm)</h3><span class="gtopic-arrow">&#x25b6;</span></div>
+    <div class="gtopic-body">
+      <p>The classic portrait focal length. <strong>Flattering perspective compression</strong> makes faces look natural. You're far enough from your subject to not make them self-conscious.</p>
+      <ul>
+        <li><strong>Best for:</strong> Portraits, weddings, events, theatre</li>
+        <li><strong>Why it flatters:</strong> Slight compression makes faces look more natural than wide lenses</li>
+        <li><strong>Character:</strong> Intimate, slightly compressed, beautiful background separation</li>
+      </ul>
+      <div class="example">The 85mm f/1.8 is the portrait photographer's weapon of choice. Background blur is creamy, faces look great, and you have room to direct your subject.</div>
+    </div>
+  </div>
+
+  <div class="gtopic">
+    <div class="gtopic-head"><span class="gicon">&#x1f985;</span><h3>Telephoto (135mm+)</h3><span class="gtopic-arrow">&#x25b6;</span></div>
+    <div class="gtopic-body">
+      <p>Compresses distance — things far apart look close together. <strong>Ideal for subjects you can't approach</strong>: wildlife, sports, candid street.</p>
+      <ul>
+        <li><strong>Best for:</strong> Wildlife, sports, birds, candid, compressed cityscapes</li>
+        <li><strong>Watch out for:</strong> Camera shake — need fast shutter or image stabilisation</li>
+        <li><strong>Character:</strong> Compressed, distant, isolating</li>
+      </ul>
+      <div class="example">Shoot a city skyline with a 200mm lens. Buildings that are streets apart look stacked right on top of each other. This compression creates graphic, abstract cityscapes.</div>
+    </div>
+  </div>
+
+  <div class="gtopic">
+    <div class="gtopic-head"><span class="gicon">&#x2b50;</span><h3>Prime vs zoom</h3><span class="gtopic-arrow">&#x25b6;</span></div>
+    <div class="gtopic-body">
+      <p><strong>Prime lenses</strong> have a fixed focal length. <strong>Zoom lenses</strong> cover a range.</p>
+      <ul>
+        <li>Primes: usually faster (wider max aperture), sharper, smaller, cheaper per stop of light</li>
+        <li>Zooms: convenient, flexible, one lens does many jobs</li>
+      </ul>
+      <div class="example">For learning: shoot with a single prime (35mm or 50mm) for a month. You'll be forced to move to frame shots, and you'll start to instinctively see in that focal length. It's transformative.</div>
+      <p>There's no wrong answer. The best lens is the one you have with you.</p>
+    </div>
+  </div>
+
+</div></section>
+</main>
+<nav id="bnav">
+  <button class="nbtn active" data-p="dash"><span class="ni">&#x1f3e0;</span>Home</button>
+  <button class="nbtn" data-p="s16"><span class="ni">&#x2600;&#xfe0f;</span>Sunny 16</button>
+  <button class="nbtn" data-p="dof"><span class="ni">&#x1f52d;</span>DOF</button>
+  <button class="nbtn" data-p="shots"><span class="ni">&#x1f39e;</span>Counter</button>
+  <button class="nbtn" data-p="settings"><span class="ni">&#x2699;&#xfe0f;</span>Settings</button>
+</nav>
+</div>
+<div id="tip"><span id="tipt"></span><span id="tipx">Close x</span></div>
+<script>
+const RECDATA={
+  kodak_portra:{f:1.10,thr:8,n:"Kodak Portra",note:"Excellent - barely needs correction under 8s."},
+  kodak_gold:{f:1.25,thr:1,n:"Kodak Gold",note:"Needs correction above 1s."},
+  kodak_tmax:{f:1.12,thr:10,n:"Kodak T-MAX",note:"Very good. T-grain handles long exposures well."},
+  kodak_tri:{f:1.35,thr:1,n:"Kodak Tri-X",note:"Classic - needs notable correction above 1s."},
+  ilford_hp5:{f:1.29,thr:1,n:"Ilford HP5+",note:"Good latitude. Correct above 1s."},
+  ilford_fp4:{f:1.26,thr:1,n:"Ilford FP4+",note:"Moderate correction needed."},
+  ilford_delta:{f:1.12,thr:10,n:"Ilford Delta",note:"Outstanding reciprocity."},
+  fuji_pro:{f:1.20,thr:8,n:"Fuji Pro 400H",note:"Good. Colours may shift slightly."},
+  fuji_acros:{f:1.03,thr:120,n:"Fuji Acros",note:"Exceptional - virtually no correction to 2 minutes!"},
+  cinestill:{f:1.30,thr:1,n:"CineStill",note:"Tungsten balanced. Test and bracket."}
+};
+const EVSCENES=[
+  {ev:17,n:"Blazing sun / snow",eg:"Ski slope midday"},{ev:15,n:"Full sun, distinct shadows",eg:"Clear summer day"},
+  {ev:13,n:"Slight overcast",eg:"Bright cloud"},{ev:12,n:"Overcast - no shadows",eg:"Full cloud"},
+  {ev:10,n:"Open shade",eg:"Shaded but bright"},{ev:8,n:"Sunset / golden hour",eg:"Sun near horizon"},
+  {ev:6,n:"Indoor window light",eg:"Near a large window"},{ev:5,n:"Bright interior",eg:"Well-lit cafe"},
+  {ev:4,n:"Typical home interior",eg:"Living room lamps"},{ev:2,n:"Dim interior",eg:"Bar, candles"},
+  {ev:1,n:"Night street",eg:"Urban street lights"},{ev:-1,n:"Night landscape",eg:"Moonlit countryside"}
+];
+const FILTERS=[
+  {n:"UV / Haze",s:0,f:1,d:"Protects the lens. No exposure change."},
+  {n:"Skylight 1A",s:0,f:1,d:"Slight warming. No exposure change."},
+  {n:"Polariser",s:1.5,f:2.8,d:"Cuts reflections, deepens blue skies."},
+  {n:"Yellow",s:1,f:2,d:"B&W: slight sky darkening."},
+  {n:"Orange",s:2,f:4,d:"B&W: strong sky contrast."},
+  {n:"Red",s:3,f:8,d:"B&W: dramatic dark sky."},
+  {n:"ND2 (1 stop)",s:1,f:2,d:"Softens motion in bright light."},
+  {n:"ND4 (2 stops)",s:2,f:4,d:"Good for waterfalls."},
+  {n:"ND8 (3 stops)",s:3,f:8,d:"Long exposures in daylight."},
+  {n:"ND64 (6 stops)",s:6,f:64,d:"Creamy waterfalls, seascapes."},
+  {n:"ND1000 (10 stops)",s:10,f:1000,d:"Daylight long exposures."}
+];
+const ZONES=[
+  {z:0,bg:"#000",fg:"#555",n:"Pure Black",d:"Total darkness. No detail whatsoever."},
+  {z:1,bg:"#111",fg:"#666",n:"Near Black",d:"Darkest shadows with a hint of tone."},
+  {z:2,bg:"#222",fg:"#777",n:"Dark Shadows",d:"Shadows with some texture. Dimly lit rooms."},
+  {z:3,bg:"#383838",fg:"#bbb",n:"Shadow Detail",d:"Dark with visible texture. Shadow side of a face."},
+  {z:4,bg:"#555",fg:"#ccc",n:"Dark Midtones",d:"Dark grey. Shadows in open shade, dark stone."},
+  {z:5,bg:"#777",fg:"#eee",n:"Middle Grey",d:"18% grey - what your meter targets. Grey concrete, green grass."},
+  {z:6,bg:"#999",fg:"#111",n:"Light Midtones",d:"Light grey. Caucasian skin in soft light, clear sky."},
+  {z:7,bg:"#bbb",fg:"#111",n:"Light Textures",d:"Pale grey. Light skin in bright sun, snow in shade."},
+  {z:8,bg:"#d5d5d5",fg:"#111",n:"Bright Whites",d:"Bright but not pure white. Walls with texture."},
+  {z:9,bg:"#eee",fg:"#111",n:"Near White",d:"Almost pure white. Bright highlights, little texture."},
+  {z:10,bg:"#fff",fg:"#aaa",n:"Pure White",d:"Paper white. No detail - sun glinting on metal."}
+];
+const PPDATA=[
+  {s:-2,c:"#4477cc",l:"Pull 2",e:"Very flat, pastel tones. Less grain."},
+  {s:-1,c:"#6699dd",l:"Pull 1",e:"Softer tones. Good for harsh contrasty light."},
+  {s:1,c:"#cc7722",l:"Push 1",e:"Slightly more contrast and grain."},
+  {s:2,c:"#dd5511",l:"Push 2",e:"Punchy contrast, noticeable grain."},
+  {s:3,c:"#ee3300",l:"Push 3",e:"Heavy grain, high contrast. Shadow detail lost."}
+];
+const FILMS={
+  color:[
+    {n:"Kodak Portra 400",iso:"400",t:["Portraits","Weddings"],d:"The industry standard portrait film. Beautiful warm skin tones, forgiving latitude."},
+    {n:"Kodak Portra 160",iso:"160",t:["Portraits","Fine grain"],d:"Finer grain than 400. Best in bright light."},
+    {n:"Kodak Gold 200",iso:"200",t:["Everyday","Warm"],d:"Warm, affordable, cheerful. Great for everyday."},
+    {n:"Kodak UltraMax 400",iso:"400",t:["Travel","Punchy"],d:"Vivid colours. Excellent all-rounder."},
+    {n:"Kodak Ektar 100",iso:"100",t:["Landscapes","Vivid"],d:"Ultra-fine grain and vivid saturation. Landscape king."},
+    {n:"Fujifilm Pro 400H",iso:"400",t:["Portraits","Cool"],d:"Cool pastel look. Beloved for weddings."},
+    {n:"CineStill 800T",iso:"800",t:["Night","Neon"],d:"Cinema stock. Red halation around lights. Night streets."},
+    {n:"Lomography 400",iso:"400",t:["Fun","Creative"],d:"Unpredictable and creative. Funky tones."}
+  ],
+  bw:[
+    {n:"Ilford HP5 Plus",iso:"400",t:["Street","Versatile"],d:"Best beginner B&W. Very forgiving. Pushes to 3200 easily."},
+    {n:"Kodak Tri-X 400",iso:"400",t:["Street","Classic"],d:"THE classic street film. Iconic chunky grain, timeless."},
+    {n:"Ilford FP4 Plus",iso:"125",t:["Portraits","Fine grain"],d:"Fine grain, beautiful tones. Great for portraits."},
+    {n:"Kodak T-MAX 400",iso:"400",t:["Modern","Sharp"],d:"Modern T-grain. Very sharp. Excellent for scanning."},
+    {n:"Fujifilm Acros 100",iso:"100",t:["Landscape","Long exp"],d:"Extraordinary fine grain. Best reciprocity of any film."},
+    {n:"Ilford Delta 100",iso:"100",t:["Studio","Ultra-fine"],d:"Ultra-fine grain. For controlled conditions."},
+    {n:"Ilford XP2 Super",iso:"400",t:["Easy","C-41"],d:"B&W in colour chemistry - any lab can process it."},
+    {n:"Rollei Infrared",iso:"400",t:["Infrared","Dramatic"],d:"Dreamy white foliage, dark skies. Use red/IR filter."}
+  ],
+  slide:[
+    {n:"Fujifilm Velvia 50",iso:"50",t:["Landscapes","Vivid"],d:"Hyper-saturated. The landscape film. Always bracket!"},
+    {n:"Fujifilm Velvia 100",iso:"100",t:["Landscapes","Vivid"],d:"Velvia 50 more flexible sibling."},
+    {n:"Fujifilm Provia 100F",iso:"100",t:["Neutral","Versatile"],d:"Natural colours. General purpose slide film."},
+    {n:"Kodak Ektachrome E100",iso:"100",t:["Classic","Warm"],d:"Classic warm look. Pushes to 400 nicely."}
+  ]
+};
+const WB_DATA=[
+  {n:"Candlelight",k:1900,bg:"#3a1a00",desc:"Very warm orange. Romantic mood. White objects look golden."},
+  {n:"Tungsten",k:3200,bg:"#2a1500",desc:"Warm yellow-orange. Incandescent bulbs, bedside lamps."},
+  {n:"Fluorescent",k:4000,bg:"#202a00",desc:"Greenish-white. Office fluorescents. LEDs vary - use Auto WB."},
+  {n:"Flash / Daylight",k:5500,bg:"#0a1525",desc:"Neutral reference. Most flashes are calibrated to ~5500K."},
+  {n:"Cloudy",k:6500,bg:"#0a1020",desc:"Slightly cool. Overcast sky. Cloudy WB warms the image."},
+  {n:"Shade",k:7500,bg:"#080a18",desc:"Cool and blue. Open shade on a clear day."},
+  {n:"Deep shade",k:10000,bg:"#060810",desc:"Very cool blue. Clear blue sky at midday."}
+];
+const HIST_SCENARIOS=[
+  {n:"Correct",vals:[1,2,3,6,10,14,16,14,10,6,3,2,1],verdict:"Well exposed",advice:"Tones spread across the middle. This is what you are aiming for."},
+  {n:"Underexposed",vals:[2,6,12,16,14,8,4,2,1,0,0,0,0],verdict:"Underexposed",advice:"Data bunched left - image will look dark. Increase exposure 1-2 stops."},
+  {n:"Overexposed",vals:[0,0,0,1,2,4,8,12,14,16,14,8,4],verdict:"Overexposed",advice:"Data pushing right - highlights may be lost. Reduce exposure 1-2 stops."},
+  {n:"Blown highlights",vals:[0,0,1,2,3,4,5,7,9,11,14,18,40],verdict:"Clipped highlights",advice:"Spike against the right wall = blown whites with no detail. Reduce by 1-2 stops."},
+  {n:"High contrast",vals:[10,12,10,4,2,1,2,4,10,12,10,8,6],verdict:"High contrast",advice:"Deep shadows AND bright highlights. Try fill flash, a reflector, or HDR."},
+  {n:"Night scene",vals:[14,16,14,10,6,3,1,0,0,0,0,0,0],verdict:"Dark scene - correct!",advice:"Peaking left is correct for a dark scene. The darkness is intentional."}
+];
+
+let MODE="film";
+const FILM_NAV=[{p:"dash",i:"&#x1f3e0;",l:"Home"},{p:"s16",i:"&#x2600;&#xfe0f;",l:"Sunny 16"},{p:"dof",i:"&#x1f52d;",l:"DOF"},{p:"shots",i:"&#x1f39e;",l:"Counter"},{p:"settings",i:"&#x2699;&#xfe0f;",l:"Settings"}];
+const DIG_NAV=[{p:"dash",i:"&#x1f3e0;",l:"Home"},{p:"tri",i:"&#x25b3;",l:"Triangle"},{p:"flash",i:"&#x26a1;",l:"Flash"},{p:"crop",i:"&#x1f532;",l:"Crop"},{p:"settings",i:"&#x2699;&#xfe0f;",l:"Settings"}];
+
+function setMode(m,fromLoad){
+  MODE=m;
+  document.body.classList.toggle("dig",m==="digital");
+  document.getElementById("hdr-sub").textContent=m==="film"?"Film tools":"Digital tools";
+  document.getElementById("dash-h").textContent=m==="film"?"Film Tools":"Digital Tools";
+  document.getElementById("dash-film").style.display=m==="film"?"":"none";
+  document.getElementById("dash-dig").style.display=m==="digital"?"":"none";
+  document.getElementById("btn-film").className="mtbtn"+(m==="film"?" on-film":"");
+  document.getElementById("btn-dig").className="mtbtn"+(m==="digital"?" on-dig":"");
+  const curP=document.querySelector("#bnav .nbtn.active")?.dataset.p||"dash";
+  rebuildBnav(m==="film"?FILM_NAV:DIG_NAV,curP);
+  if(!fromLoad){try{localStorage.setItem("pcm",m);}catch(e){}switchTo("dash");}
+}
+function rebuildBnav(items,curP){
+  const nav=document.getElementById("bnav");nav.innerHTML="";
+  items.forEach(it=>{const b=document.createElement("button");b.className="nbtn"+(it.p===curP?" active":"");b.dataset.p=it.p;b.innerHTML=`<span class="ni">${it.i}</span>${it.l}`;nav.appendChild(b);});
+}
+document.getElementById("btn-film").addEventListener("click",()=>setMode("film"));
+document.getElementById("btn-dig").addEventListener("click",()=>setMode("digital"));
+
+let S={iso:"400",format:"0.030",film:"ilford_hp5",units:"m",skill:"ent"};
+function loadS(){
+  try{Object.assign(S,JSON.parse(localStorage.getItem("pcs")||"{}"));}catch(e){}
+  try{const m=localStorage.getItem("pcm");if(m)setMode(m,true);}catch(e){}
+  applyS();
+}
+function applyS(){
+  sv("setiso",S.iso);sv("setfmt",S.format);sv("setfilm",S.film);sv("setunits",S.units);
+  sv("setskill",S.skill);
+  document.body.className=document.body.className.replace(/\bskill-\w+/g,"").trim()+" skill-"+S.skill;
+  sv("s16i",S.iso);sv("dofmt",S.format);sv("hfmt",S.format);sv("recfilm",S.film);
+  sv("lmiso",S.iso);sv("tri-iso",S.iso);sv("fl-iso",S.iso);
+  const u=S.units==="ft"?"ft":"m";
+  document.querySelectorAll("#dofunit,#fl-unit").forEach(e=>{if(e)e.textContent=u;});
+}
+function saveS(){
+  S.iso=gv("setiso");S.format=gv("setfmt");S.film=gv("setfilm");S.units=gv("setunits");S.skill=gv("setskill");
+  try{localStorage.setItem("pcs",JSON.stringify(S));}catch(e){}
+  applyS();recalcAll();
+  const b=document.getElementById("svbadge");b.style.display="block";setTimeout(()=>b.style.display="none",2000);
+}
+function sv(id,v){const e=document.getElementById(id);if(e)e.value=v;}
+function gv(id){const e=document.getElementById(id);return e?e.value:"";}
+
+let lmActive=false;
+function switchTo(name){
+  document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+  const p=document.getElementById("panel-"+name);if(p)p.classList.add("active");
+  document.querySelectorAll("#bnav [data-p]").forEach(b=>b.classList.toggle("active",b.dataset.p===name));
+  if(name!=="lm"&&lmActive)stopLM();
+}
+document.getElementById("content").addEventListener("click",e=>{const d=e.target.closest(".dtool[data-p]");if(d)switchTo(d.dataset.p);});
+document.getElementById("bnav").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(b)switchTo(b.dataset.p);});
+
+const tip=document.getElementById("tip");
+document.querySelectorAll(".ibtn").forEach(b=>b.addEventListener("click",e=>{
+  e.stopPropagation();document.getElementById("tipt").textContent=b.dataset.t;
+  const r=b.getBoundingClientRect();
+  tip.style.left=Math.min(r.left,window.innerWidth-290)+"px";tip.style.top=(r.bottom+8)+"px";tip.classList.add("on");
+}));
+document.getElementById("tipx").addEventListener("click",()=>tip.classList.remove("on"));
+document.addEventListener("click",()=>tip.classList.remove("on"));
+
+const SSV=[4000,2000,1000,500,250,125,60,30,15,8,4,2,1];
+const SSL=["1/4000","1/2000","1/1000","1/500","1/250","1/125","1/60","1/30","1/15","1/8","1/4","1/2","1\""];
+const FSTOPS=[1.4,2,2.8,4,5.6,8,11,16,22];
+const CONDF={"4":22,"3":16,"2":11,"1":8,"0":5.6,"-1":4,"-2":2.8};
+function closeSS(d){let bi=0,bd=Infinity;SSV.forEach((v,i)=>{const dd=Math.abs(v-d);if(dd<bd){bd=dd;bi=i;}});return{v:SSV[bi],l:SSL[bi]};}
+function lg2(x){return Math.log(x)/Math.LN2;}
+function fmtD(m){if(m===Infinity||m>9999)return"inf";const v=S.units==="ft"?m*3.28084:m,u=S.units==="ft"?"ft":"m";return v>=100?Math.round(v)+u:v>=10?v.toFixed(1)+u:v.toFixed(2)+u;}
+function fmtS(s){if(s<1)return Math.round(s*1000)+"ms";if(s<60)return s.toFixed(1)+"s";return Math.floor(s/60)+"m "+(s%60).toFixed(0)+"s";}
+
+function calcS16(){
+  const cond=gv("s16c"),iso=+gv("s16i"),mot=+gv("s16m");
+  const fBase=CONDF[cond],adjD=iso*Math.pow(2,mot),EV=lg2(fBase*fBase)+lg2(adjD/100),ss=closeSS(adjD);
+  document.getElementById("s16ss").textContent=ss.l+"s";
+  document.getElementById("s16note").textContent="at f/"+fBase+" ISO "+iso;
+  document.getElementById("s16chips").innerHTML=`<div class="chip"><span class="clbl">Aperture</span><span class="cval">f/${fBase}</span></div><div class="chip"><span class="clbl">Shutter</span><span class="cval">${ss.l}s</span></div><div class="chip"><span class="clbl">ISO</span><span class="cval">${iso}</span></div>`;
+  document.getElementById("s16tip").textContent="Set f/"+fBase+", shutter "+ss.l+"s, ISO "+iso+". Take the shot!";
+  const g=document.getElementById("s16grid");g.innerHTML="";
+  FSTOPS.forEach(f=>{const d=Math.pow(2,EV)*100/(f*f),s=closeSS(d),hl=f===fBase;const c=document.createElement("div");c.className="ecell"+(hl?" hl":"");c.innerHTML=`<div class="ecf">f/${f}</div><div class="ecss">${s.l}s</div>`;g.appendChild(c);});
+}
+function calcDOF(){
+  const coc=+gv("dofmt"),fl=+gv("doffl")/1000,ap=+gv("dofap"),dist=+gv("dofdist");
+  const H=(fl*fl)/(ap*coc/1000),near=(dist*(H-fl))/(H+dist-2*fl);
+  let far=(dist*(H+fl))/(H-dist+2*fl);if(far<0||dist>=H)far=Infinity;
+  const dof=far===Infinity?Infinity:far-near;
+  document.getElementById("doftot").textContent=dof===Infinity?"inf":fmtD(dof);
+  document.getElementById("dofrange").textContent="Sharp from "+fmtD(near)+" to "+fmtD(far);
+  document.getElementById("dofnear").textContent=fmtD(near);
+  document.getElementById("doffar").textContent=fmtD(far);
+  document.getElementById("dofhf").textContent=fmtD(H);
+  document.getElementById("dofbar").style.width=Math.min(98,dof===Infinity?100:(dof/dist)*40)+"%";
+  const a=+gv("dofap");
+  document.getElementById("doftip").textContent=a<=2.8?"f/"+a+" - lovely background blur. Focus carefully on your subject.":a>=11?"f/"+a+" - great for landscapes, everything sharp.":"f/"+a+" - versatile. Good sharpness with some separation.";
+}
+function calcHF(){
+  const coc=+gv("hfmt"),fl=+gv("hffl"),ap=+gv("hfap"),H=(fl*fl)/(ap*coc)/1000;
+  document.getElementById("hfdist").textContent=fmtD(H);
+  document.getElementById("hfnear").textContent=fmtD(H/2);
+  document.getElementById("hffl2").textContent=fl;
+  document.getElementById("hftip").textContent="Focus at "+fmtD(H)+" and everything from "+fmtD(H/2)+" to infinity is sharp.";
+  let html="";[1.4,2,2.8,4,5.6,8,11,16,22].forEach(a=>{const h=(fl*fl)/(a*coc)/1000,hl=a==ap;html+=`<div class="ir" style="${hl?"border-color:var(--adim)":""}"><span class="irl">f/${a}</span><span class="${hl?"irv":""}">Focus at ${fmtD(h)}</span><span style="font-size:10px;color:var(--tmute)">Sharp from ${fmtD(h/2)}</span></div>`;});
+  document.getElementById("hftbl").innerHTML=html;
+}
+function calcRec(){
+  const t=+gv("recsec"),k=gv("recfilm"),d=RECDATA[k];
+  const cor=t<=d.thr?t:Math.pow(t,d.f),ex=lg2(cor/t);
+  document.getElementById("recres").textContent=fmtS(cor);
+  document.getElementById("recnote").textContent=d.note;
+  document.getElementById("recorig").textContent=fmtS(t);
+  document.getElementById("recstops").textContent=ex<0.05?"None":"+"+ex.toFixed(1);
+  document.getElementById("rectip").textContent=ex<0.05?d.n+" barely needs correction here. Use "+fmtS(t)+".":"Instead of "+fmtS(t)+", expose for "+fmtS(cor)+".";
+  let html="";Object.entries(RECDATA).forEach(([key,rd])=>{const c=t<=rd.thr?t:Math.pow(t,rd.f),act=key===k;html+=`<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--brd);font-size:12px"><span style="${act?"color:var(--ahi)":""}">${rd.n}</span><span style="color:var(--tdim)">${fmtS(t)}</span><span style="color:#e8a020;font-weight:700">${fmtS(c)}</span></div>`;});
+  document.getElementById("rectbl").innerHTML=html;
+}
+let selFilter=FILTERS[8];
+function renderFF(){
+  const g=document.getElementById("ffgrid");g.innerHTML="";
+  FILTERS.forEach(f=>{const p=document.createElement("div");p.className="fpill"+(f===selFilter?" sel":"");p.innerHTML=`<div class="fpn">${f.n}</div><div class="fps">${f.s===0?"No change":"+"+f.s+" stop"+(f.s!==1?"s":"")}</div>`;p.addEventListener("click",()=>{selFilter=f;document.getElementById("ffman").value="";renderFF();calcFF();});g.appendChild(p);});
+}
+function calcFF(){
+  let stops=selFilter.s,factor=selFilter.f;const man=+gv("ffman");if(man>0){factor=man;stops=lg2(man);}
+  const ssd=+gv("ffss"),ap=+gv("ffap"),newD=ssd/Math.pow(2,stops),tSec=1/newD;
+  document.getElementById("ffresss").textContent=tSec>=1?fmtS(tSec):"1/"+Math.round(newD)+"s";
+  document.getElementById("ffstops").textContent=stops===0?"0":"+"+stops.toFixed(1);
+  document.getElementById("ffresap").textContent="f/"+ap;
+  document.getElementById("ffresdesc").textContent=selFilter.d||"Custom ND filter";
+  document.getElementById("fftip").textContent=stops===0?"No change needed - shoot as metered.":"Without filter: 1/"+ssd+"s at f/"+ap+". With filter: "+(tSec>=1?fmtS(tSec):"1/"+Math.round(newD)+"s")+" at f/"+ap+".";
+}
+function calcPP(){
+  const box=+gv("ppbox"),shoot=+gv("ppshoot"),stops=lg2(shoot/box),abs=Math.abs(stops),push=stops>0;
+  document.getElementById("ppdir").textContent=stops===0?"Normal - no push or pull":push?"Pushing +"+abs.toFixed(0)+" stop"+(abs!==1?"s":""):"Pulling -"+abs.toFixed(0)+" stop"+(abs!==1?"s":"");
+  document.getElementById("ppstops").textContent=stops===0?"Box Speed":(push?"+":"-")+abs.toFixed(0)+" stop"+(abs!==1&&abs!==0?"s":"");
+  document.getElementById("pprbox").style.borderColor=stops===0?"var(--brd2)":push?"var(--red)":"#4477cc";
+  const match=PPDATA.find(x=>x.s===Math.round(stops))||{e:"Normal development."};
+  document.getElementById("ppdesc").textContent=match.e;
+  document.getElementById("pplab").textContent=stops===0?"Develop normally. No special instructions.":push?"Tell your lab: Push "+abs.toFixed(0)+" stop"+(abs!==1?"s":"")+". Shot ISO "+box+" film at ISO "+shoot+".":"Tell your lab: Pull "+abs.toFixed(0)+" stop"+(abs!==1?"s":"")+". Shot ISO "+box+" film at ISO "+shoot+".";
+  const g=document.getElementById("ppgrid");g.innerHTML="";
+  PPDATA.forEach(x=>{const act=Math.round(stops)===x.s;g.innerHTML+=`<div class="ppcell" style="${act?"border-color:"+x.c:""}"><div class="pplbl">${x.l}</div><div class="ppstops" style="color:${x.c}">${x.s>0?"+":""}${x.s}</div><div class="ppdesc">${x.e}</div></div>`;});
+}
+function renderZones(){
+  const strip=document.getElementById("zstrip"),lbls=document.getElementById("zlbls");strip.innerHTML="";lbls.innerHTML="";
+  const roman=["0","I","II","III","IV","V","VI","VII","VIII","IX","X"];
+  ZONES.forEach(z=>{
+    const c=document.createElement("div");c.className="zcell";c.style.cssText="background:"+z.bg+";color:"+z.fg;c.textContent=roman[z.z];
+    c.addEventListener("click",()=>{document.getElementById("zinfo").innerHTML="<strong style=\"color:#e8a020\">"+roman[z.z]+" - "+z.n+"</strong><br><span style=\"font-size:11px\">"+z.d+"</span>";});
+    strip.appendChild(c);
+    const l=document.createElement("div");l.className="zlbl";l.textContent=roman[z.z];lbls.appendChild(l);
+  });
+}
+function calcEV(){
+  const ap=+gv("evap"),ss=+gv("evss"),ev=Math.round(lg2(ap*ap)+lg2(ss));
+  document.getElementById("evres").textContent="EV "+ev;
+  const m=EVSCENES.reduce((b,s)=>Math.abs(s.ev-ev)<Math.abs(b.ev-ev)?s:b,EVSCENES[0]);
+  document.getElementById("evmatch").textContent="Similar to: "+m.n+" - "+m.eg;
+}
+function renderEVTable(){
+  const t=document.getElementById("evtbl");t.innerHTML="<tr><th>EV</th><th>Scene</th><th>Example</th></tr>";
+  EVSCENES.forEach(s=>t.innerHTML+=`<tr><td class="evnum">${s.ev}</td><td>${s.n}</td><td style="color:var(--tdim);font-size:10px">${s.eg}</td></tr>`);
+}
+function renderFilms(arr,id){document.getElementById(id).innerHTML=arr.map(f=>`<div class="fcard"><div class="fbadge">ISO ${f.iso}</div><div class="fname">${f.n}</div><div class="fdesc">${f.d}</div><div class="ftags">${f.t.map(t=>`<span class="ftag">${t}</span>`).join("")}</div></div>`).join("");}
+let rolls=[],actIdx=-1;
+function loadRolls(){try{rolls=JSON.parse(localStorage.getItem("fcr")||"[]");}catch(e){rolls=[];}if(rolls.length&&actIdx<0)actIdx=0;renderRolls();}
+function saveRolls(){try{localStorage.setItem("fcr",JSON.stringify(rolls));}catch(e){}}
+function renderRolls(){
+  const rl=document.getElementById("rolllist");
+  if(!rolls.length||actIdx<0){document.getElementById("activecard").style.opacity=".4";document.getElementById("rollname").textContent="None loaded";document.getElementById("shotsleft").textContent="-";}
+  else{document.getElementById("activecard").style.opacity="1";const r=rolls[actIdx];document.getElementById("rollname").textContent=r.name;document.getElementById("shotsleft").textContent=r.exp===0?"inf":r.rem;}
+  rl.innerHTML="";
+  if(!rolls.length){rl.innerHTML="<p style=\"font-size:12px;color:var(--tdim);padding:9px 0\">No rolls loaded yet.</p>";return;}
+  rolls.forEach((r,i)=>{
+    const row=document.createElement("div");row.className="rollrow";
+    row.innerHTML=`<span style="cursor:pointer;${i===actIdx?"color:#e8a020":""}">${i===actIdx?"▶ ":" "}${r.name}</span><span style="color:#e8a020;font-weight:700">${r.exp===0?"inf":r.rem+"/"+r.exp}</span><button class="rolldel" data-i="${i}">x</button>`;
+    row.querySelector("span").addEventListener("click",()=>{actIdx=i;renderRolls();});
+    row.querySelector(".rolldel").addEventListener("click",e=>{e.stopPropagation();rolls.splice(i,1);if(actIdx>=rolls.length)actIdx=rolls.length-1;saveRolls();renderRolls();});
+    rl.appendChild(row);
+  });
+}
+document.getElementById("shootbtn").addEventListener("click",()=>{if(actIdx<0||!rolls[actIdx])return;const r=rolls[actIdx];if(r.exp!==0&&r.rem<=0)return;r.rem=Math.max(0,r.rem-1);saveRolls();renderRolls();});
+document.getElementById("undoshot").addEventListener("click",()=>{if(actIdx<0||!rolls[actIdx])return;const r=rolls[actIdx];r.rem=Math.min(r.exp||999,r.rem+1);saveRolls();renderRolls();});
+document.getElementById("addbtn").addEventListener("click",()=>{if(actIdx<0||!rolls[actIdx])return;const r=rolls[actIdx];r.rem=Math.min(r.exp||999,r.rem+1);saveRolls();renderRolls();});
+document.getElementById("loadroll").addEventListener("click",()=>{const name=document.getElementById("newname").value.trim()||"Roll "+(rolls.length+1);const exp=+gv("newexp");rolls.unshift({name,exp,rem:exp||999});actIdx=0;saveRolls();renderRolls();document.getElementById("newname").value="";});
+let lmStream=null,lmTimer=null;
+document.getElementById("lmtog").addEventListener("click",()=>lmActive?stopLM():startLM());
+async function startLM(){
+  try{
+    lmStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:320,height:240}});
+    document.getElementById("lmvid").srcObject=lmStream;lmActive=true;
+    document.getElementById("lmtog").textContent="Stop Camera";document.getElementById("lmtog").classList.add("stop");
+    document.getElementById("lmcard").style.display="block";lmTimer=setInterval(readLight,500);
+  }catch(e){alert("Camera access denied.");}
+}
+function stopLM(){if(lmStream)lmStream.getTracks().forEach(t=>t.stop());if(lmTimer)clearInterval(lmTimer);lmActive=false;lmStream=null;lmTimer=null;document.getElementById("lmtog").textContent="Start Camera Meter";document.getElementById("lmtog").classList.remove("stop");}
+function readLight(){
+  const vid=document.getElementById("lmvid"),can=document.getElementById("lmcan"),ctx=can.getContext("2d");
+  ctx.drawImage(vid,0,0,can.width,can.height);
+  const data=ctx.getImageData(can.width/2-40,can.height/2-40,80,80).data;
+  let sum=0,cnt=0;for(let i=0;i<data.length;i+=4){sum+=0.299*data[i]+0.587*data[i+1]+0.114*data[i+2];cnt++;}
+  const avg=sum/cnt,pct=avg/255,ev=Math.max(-4,Math.min(17,Math.round(pct*20-4)));
+  document.getElementById("mfill").style.width=(pct*100)+"%";document.getElementById("mevlbl").textContent="EV "+ev;
+  const iso=+gv("lmiso");document.getElementById("lmisoshow").textContent=iso;
+  const ap=8,tSec=Math.pow(2,ev)*iso/(ap*ap*100);
+  document.getElementById("lmsugg").textContent="f/"+ap+" "+(tSec>=1?fmtS(tSec):"1/"+Math.round(1/tSec)+"s");
+  const m=EVSCENES.reduce((b,s)=>Math.abs(s.ev-ev)<Math.abs(b.ev-ev)?s:b,EVSCENES[0]);
+  document.getElementById("lmscene").textContent="Approx: "+m.n;
+}
+document.getElementById("lmiso").addEventListener("change",()=>{if(lmActive)readLight();});
+function calcTriangle(){
+  const ap=+gv("tri-ap"),ss=+gv("tri-ss"),iso=+gv("tri-iso"),ev=lg2(ap*ap)+lg2(ss)-lg2(iso/100);
+  document.getElementById("tri-ev").textContent="EV "+Math.round(ev);
+  const m=EVSCENES.reduce((b,s)=>Math.abs(s.ev-Math.round(ev))<Math.abs(b.ev-Math.round(ev))?s:b,EVSCENES[0]);
+  document.getElementById("tri-desc").textContent="Similar to: "+m.n;
+  document.getElementById("tri-tradeoffs").innerHTML=
+    `<div class="ir"><span class="irl">Depth of field</span><span class="irv">${+gv("tri-ap")<=2.8?"Shallow - blurry background":+gv("tri-ap")<=8?"Moderate":"Deep - all sharp"}</span></div>`+
+    `<div class="ir"><span class="irl">Motion</span><span class="irv">${ss>=500?"Frozen":ss>=60?"Mostly sharp":"Risk of blur"}</span></div>`+
+    `<div class="ir"><span class="irl">Noise / grain</span><span class="irv">${iso<=200?"Very clean":iso<=800?"Slight noise":"Noticeable noise"}</span></div>`+
+    `<div class="ir"><span class="irl">Safe to handhold?</span><span class="irv">${ss>=50?"Yes":"Use a tripod"}</span></div>`;
+}
+function calcFlash(){
+  const gn=+gv("fl-gn"),power=+gv("fl-power"),iso=+gv("fl-iso"),mode=gv("fl-mode"),adjGN=gn*power*Math.sqrt(iso/100);
+  const dFld=document.getElementById("fl-dist-fld"),aFld=document.getElementById("fl-ap-fld");
+  if(mode==="ap"){
+    dFld.style.display="";aFld.style.display="none";
+    const dist=+gv("fl-dist"),ap=adjGN/dist;
+    document.getElementById("fl-rlbl").textContent="Use this aperture";
+    document.getElementById("fl-result").textContent="f/"+ap.toFixed(1);
+    document.getElementById("fl-desc").textContent="GN "+adjGN.toFixed(0)+" / "+fmtD(dist)+" = f/"+ap.toFixed(1);
+    document.getElementById("fl-tip").textContent="Round to nearest available aperture. Go slightly narrower if between stops.";
+  }else{
+    dFld.style.display="none";aFld.style.display="";
+    const ap=+gv("fl-ap"),dist=adjGN/ap;
+    document.getElementById("fl-rlbl").textContent="Flash reaches up to";
+    document.getElementById("fl-result").textContent=fmtD(dist);
+    document.getElementById("fl-desc").textContent="GN "+adjGN.toFixed(0)+" / f/"+ap+" = "+fmtD(dist)+" at ISO "+iso;
+    document.getElementById("fl-tip").textContent="Beyond "+fmtD(dist)+" subject will be underexposed. Move closer, open aperture, or raise ISO.";
+  }
+}
+function calcCrop(){
+  const cf=+gv("crop-sensor"),fl=+gv("crop-fl"),equiv=fl*cf;
+  document.getElementById("crop-equiv").textContent=Math.round(equiv)+"mm";
+  const desc=equiv<24?"Ultra wide":equiv<35?"Wide angle":equiv<50?"Moderate wide":equiv<65?"Normal":equiv<100?"Short telephoto":equiv<200?"Telephoto":"Long telephoto";
+  document.getElementById("crop-desc").textContent=fl+"mm x "+cf+"x = "+Math.round(equiv)+"mm equivalent - "+desc;
+  const common=[14,20,24,28,35,50,85,100,135,200];let html="";
+  common.forEach(f=>{const e=Math.round(f*cf),d2=e<24?"Ultra wide":e<35?"Wide":e<50?"Mod. wide":e<65?"Normal":e<100?"Portrait":e<200?"Tele":"Long tele";html+=`<div class="crop-row"><span style="color:var(--tdim)">${f}mm</span><span style="color:var(--amb);font-weight:700">= ${e}mm</span><span style="font-size:10px;color:var(--tmute)">${d2}</span></div>`;});
+  document.getElementById("crop-table").innerHTML=html;
+}
+let selHist=HIST_SCENARIOS[0];
+function renderHistScenarios(){
+  const c=document.getElementById("hist-scenarios");c.innerHTML="";
+  HIST_SCENARIOS.forEach(s=>{
+    const b=document.createElement("button"),sel=s===selHist;
+    b.style.cssText="padding:6px 11px;margin:3px;border:1px solid "+(sel?"#e8a020":"var(--brd)")+";border-radius:16px;font-size:10px;letter-spacing:.05em;text-transform:uppercase;background:"+(sel?"#e8a020":"transparent")+";color:"+(sel?"#0f0900":"var(--tdim)")+";transition:all .2s";
+    b.textContent=s.n;b.addEventListener("click",()=>{selHist=s;renderHistScenarios();renderHist();});c.appendChild(b);
+  });
+}
+function renderHist(){
+  const d=document.getElementById("hist-display");d.innerHTML="";
+  const mx=Math.max(...selHist.vals);
+  selHist.vals.forEach((v,i)=>{const bar=document.createElement("div");bar.className="hist-bar";bar.style.height=(v/mx*100)+"%";bar.style.background=i<3?"#224":i<5?"#446":i>=10?"#c30":i>=8?"#a50":"#666";d.appendChild(bar);});
+  document.getElementById("hist-verdict").textContent=selHist.verdict;
+  document.getElementById("hist-advice").textContent=selHist.advice;
+}
+let selWB=null;
+function renderWB(){
+  const g=document.getElementById("wb-grid");g.innerHTML="";
+  WB_DATA.forEach(w=>{
+    const c=document.createElement("div");c.className="wb-card"+(w===selWB?" sel":"");c.style.background=w.bg;
+    c.innerHTML=`<div class="wb-name">${w.n}</div><div class="wb-k">${w.k}K</div>`;
+    c.addEventListener("click",()=>{selWB=w;renderWB();document.getElementById("wb-detail").style.display="block";document.getElementById("wb-detail-name").textContent=w.n+" - "+w.k+"K";document.getElementById("wb-detail-body").textContent=w.desc;});
+    g.appendChild(c);
+  });
+}
+function calcWBK(){
+  const k=+gv("wb-k"),m=WB_DATA.reduce((b,w)=>Math.abs(w.k-k)<Math.abs(b.k-k)?w:b,WB_DATA[0]);
+  document.getElementById("wb-match").textContent=m.n;
+  document.getElementById("wb-desc").textContent=k+"K - closest to "+m.n+". "+m.desc;
+}
+function calcPrint(){
+  const mp=+gv("pr-mp"),ratio=+gv("pr-ratio"),px=mp*1e6,long=Math.sqrt(px*ratio),short=px/long;
+  const SIZES=[{n:"300 PPI - professional",ppi:300,q:"good"},{n:"200 PPI - good",ppi:200,q:"ok"},{n:"150 PPI - large prints",ppi:150,q:"poor"}];
+  const g=document.getElementById("pr-grid");g.innerHTML="";
+  SIZES.forEach(s=>{const wI=long/s.ppi,hI=short/s.ppi;g.innerHTML+=`<div class="print-cell"><div class="print-size">${Math.round(wI)}" x ${Math.round(hI)}"</div><div style="font-size:10px;color:var(--tdim)">${Math.round(wI*2.54)} x ${Math.round(hI*2.54)} cm</div><div class="print-qual ${s.q}" style="font-size:10px;margin-top:3px">${s.n}</div></div>`;});
+  const COMMON=[{n:"4x6",w:6,h:4},{n:"5x7",w:7,h:5},{n:"8x10",w:10,h:8},{n:"8x12",w:12,h:8},{n:"11x14",w:14,h:11},{n:"16x20",w:20,h:16},{n:"20x30",w:30,h:20},{n:"24x36",w:36,h:24}];
+  let html="";COMMON.forEach(p=>{const ppi=Math.round(Math.min(long/p.w,short/p.h));const q=ppi>=300?{c:"good",t:"Excellent"}:ppi>=200?{c:"ok",t:"Good"}:ppi>=150?{c:"",t:"Acceptable"}:{c:"poor",t:"Low quality"};html+=`<div class="ir"><span class="irl">${p.n}"</span><span class="print-qual ${q.c}" style="font-size:11px">${q.t} (${ppi} PPI)</span></div>`;});
+  document.getElementById("pr-common").innerHTML=html;
+}
+function calcVideo(){
+  const fps=+gv("vid-fps"),angle=+gv("vid-angle"),denom=fps*(360/angle);
+  document.getElementById("vid-fps2").textContent=fps;
+  document.getElementById("vid-ss").textContent="1/"+Math.round(denom)+"s";
+  document.getElementById("vid-desc").textContent=fps+"fps x "+(360/angle).toFixed(1)+" = 1/"+Math.round(denom)+"s. "+(angle==180?"Cinema standard.":angle>180?"More blur than standard.":"Less blur than standard.");
+  const angles=[360,270,180,90,45];let html="";
+  angles.forEach(a=>{const d=fps*(360/a);html+=`<div class="ir" style="${a==angle?"border-color:var(--adim)":""}"><span class="irl">${a} degrees</span><span class="${a==angle?"irv":""}">1/${Math.round(d)}s</span><span style="font-size:10px;color:var(--tmute)">${a==180?"Cinema std":""}</span></div>`;});
+  document.getElementById("vid-table").innerHTML=html;
+  const smData=[{r:240,p:24,l:"10x slow"},{r:120,p:24,l:"5x slow"},{r:120,p:30,l:"4x slow"},{r:60,p:24,l:"2.5x slow"},{r:60,p:30,l:"2x slow"},{r:50,p:25,l:"2x slow PAL"}];
+  let sm="";smData.forEach(x=>{sm+=`<div class="ir"><span class="irl">Record ${x.r}fps</span><span class="irv">${x.l}</span><span style="font-size:10px;color:var(--tmute)">play at ${x.p}fps</span></div>`;});
+  document.getElementById("vid-slowmo").innerHTML=sm;
+}
+function wire(ids,fn){ids.forEach(id=>{const e=document.getElementById(id);if(e){e.addEventListener("change",fn);e.addEventListener("input",fn);}});}
+wire(["s16c","s16i","s16m"],calcS16);
+wire(["dofmt","doffl","dofap","dofdist"],calcDOF);
+wire(["hfmt","hffl","hfap"],calcHF);
+wire(["recsec","recfilm"],calcRec);
+wire(["ffss","ffap","ffman"],calcFF);
+wire(["ppbox","ppshoot"],calcPP);
+wire(["evap","evss"],calcEV);
+wire(["tri-ap","tri-ss","tri-iso"],calcTriangle);
+wire(["fl-gn","fl-power","fl-iso","fl-mode","fl-dist","fl-ap"],calcFlash);
+wire(["crop-sensor","crop-fl"],calcCrop);
+wire(["wb-k"],calcWBK);
+wire(["pr-mp","pr-ratio"],calcPrint);
+wire(["vid-fps","vid-angle"],calcVideo);
+["setiso","setfmt","setfilm","setunits","setskill"].forEach(id=>document.getElementById(id).addEventListener("change",saveS));
+function recalcAll(){calcS16();calcDOF();calcHF();calcRec();calcFF();calcPP();calcEV();calcTriangle();calcFlash();calcCrop();calcWBK();calcPrint();calcVideo();}
+loadS();
+// Guide topic toggles
+document.querySelectorAll(".gtopic-head").forEach(h=>{
+  h.addEventListener("click",()=>{
+    const t=h.closest(".gtopic");
+    t.classList.toggle("open");
+  });
+});
+renderFF();renderZones();renderEVTable();
+renderFilms(FILMS.color,"fcol");renderFilms(FILMS.bw,"fbw");renderFilms(FILMS.slide,"fslide");
+loadRolls();renderHistScenarios();renderHist();renderWB();
+recalcAll();
+</script>
+</body>
+</html>
