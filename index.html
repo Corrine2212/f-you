@@ -1066,7 +1066,7 @@ function switchTo(name){
   document.querySelectorAll("#bnav [data-p]").forEach(b=>b.classList.toggle("active",b.dataset.p===name));
   if(name!=="lm"&&lmActive)stopLM();
 }
-document.getElementById("content").addEventListener("click",e=>{const d=e.target.closest(".dtool[data-p]");if(d)switchTo(d.dataset.p);});
+document.getElementById("content").addEventListener("click",e=>{const d=e.target.closest(".dtool[data-p], .dguide[data-p]");if(d)switchTo(d.dataset.p);});
 document.getElementById("bnav").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(b)switchTo(b.dataset.p);});
 
 const tip=document.getElementById("tip");
